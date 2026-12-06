@@ -29,7 +29,7 @@
     "check": "bun run check:svelte && bun check --no-script && bun fmt",
     "check:ci": "bun run check:svelte && bun check --no-script && bun fmt --check",
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json --tsgo",
-    "update": "bun update",
+    "update": "ank-update",
     "context": "ank-context",
     "changelog": "ank-changelog",
     "release:patch": "ank-release patch",
@@ -54,7 +54,7 @@
     "material-dynamic-colors": "^1.2.0"
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.3",
+    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.4",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.4.5",
