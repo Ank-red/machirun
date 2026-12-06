@@ -1,32 +1,19 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { createAppDefines, extractAppMeta } from "@ankred/toolkit-dev/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
 import packageJson from "./package.json" with { type: "json" };
 
 export default defineConfig(() => {
   const appMeta: Record<string, string> = {
-    APP_TITLE: packageJson.appTitle || "Machirun",
-    APP_VERSION: packageJson.version || "1.0.0",
-    APP_HOMEPAGE: packageJson.homepage || "",
-    APP_DESCRIPTION: packageJson.description || "",
-    APP_AUTHOR_NAME: packageJson.author?.name || "ANKRED",
-    APP_AUTHOR_URL: packageJson.author?.url || "",
-    APP_REPOSITORY_URL: packageJson.repository?.url || "",
+    ...extractAppMeta(packageJson),
   };
 
   return {
     root: resolve(import.meta.dirname, "src/pages"),
     publicDir: resolve(import.meta.dirname, "public"),
-    define: {
-      __APP_TITLE__: JSON.stringify(appMeta.APP_TITLE),
-      __APP_VERSION__: JSON.stringify(appMeta.APP_VERSION),
-      __APP_HOMEPAGE__: JSON.stringify(appMeta.APP_HOMEPAGE),
-      __APP_DESCRIPTION__: JSON.stringify(appMeta.APP_DESCRIPTION),
-      __APP_AUTHOR_NAME__: JSON.stringify(appMeta.APP_AUTHOR_NAME),
-      __APP_AUTHOR_URL__: JSON.stringify(appMeta.APP_AUTHOR_URL),
-      __APP_REPOSITORY_URL__: JSON.stringify(appMeta.APP_REPOSITORY_URL),
-    },
+    define: createAppDefines({ packageJson, includeChangelog: false }),
     plugins: [
       machirunMapPlugin(),
       {

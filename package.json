@@ -31,6 +31,7 @@
     "check:svelte": "svelte-check --tsconfig ./tsconfig.json --tsgo",
     "update": "bun update",
     "context": "ank-context",
+    "changelog": "ank-changelog",
     "release:patch": "ank-release patch",
     "release:minor": "ank-release minor",
     "release:major": "ank-release major",
@@ -43,6 +44,9 @@
       "extraIgnore": [
         "public/map/"
       ]
+    },
+    "release": {
+      "changelogFile": "README/CHANGELOG.md"
     }
   },
   "dependencies": {
@@ -50,7 +54,7 @@
     "material-dynamic-colors": "^1.2.0"
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.2",
+    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.3",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.4.5",
