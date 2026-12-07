@@ -7,6 +7,8 @@ VRChatワールド「町林市 - ドライブ＆フライト」向け Web アプ
 ## ドキュメント
 
 - [コーディング規約 (Coding Standards)](./README/CODING_STANDARDS.md)
+- [更新履歴 (Changelog)](./README/CHANGELOG.md)
+- [エージェント運用規約 (AGENTS.md)](./AGENTS.md)
 
 ## 開発コマンド
 

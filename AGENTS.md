@@ -18,7 +18,9 @@
 
 - 概要・開発コマンド: [`README.md`](./README.md)
 - 固有コーディング規約: [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)
-- エコシステム横断調査: [`docs/ecosystem-audit.md`](./docs/ecosystem-audit.md)
+- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)（`machirun-driver` と同期した `1.3.2` 系列）
+- ライセンス: [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE)
+- エコシステム横断調査（アーカイブ）: [`docs/ecosystem-audit.md`](./docs/ecosystem-audit.md)（※最新の横断監査・規約管理は `../ankred-handler-one/` へ移管済み）
 
 ## 3. リポジトリ固有の境界制約
 
