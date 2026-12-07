@@ -1,5 +1,16 @@
 # Machirun Ecosystem 開発環境・バージョン管理・リリース処理 横断調査レポート
 
+> [!NOTE]
+> **【アーカイブ注記】**
+> 本ドキュメントは **2026-12-05 時点** の横断調査スナップショットです。
+> 複数リポジトリ横断の監査・共通規約・リリース管理・タスク運用は、現在ワークスペース先頭の [`../ankred-handler-one/`](../../ankred-handler-one/README.md) へ完全移管されています。
+>
+> - 共通エージェント規約: [`../ankred-handler-one/COMMON_AGENTS.md`](../../ankred-handler-one/COMMON_AGENTS.md)
+> - 共通コーディング・運用規約: [`../ankred-handler-one/standards/common.md`](../../ankred-handler-one/standards/common.md)
+> - 最新の横断監査レポート: [`../ankred-handler-one/docs/audits/`](../../ankred-handler-one/docs/audits/2026-12-07-wave2-security-and-architecture.md)
+>
+> なお、本文中で言及されている `machirun` の旧状態（固定 `1.0.0` 運用、`AGENTS.md` 不在、`release.yml` 不在、`bunScript/context.ts` 想定等）はその後解消されており、現在は `machirun-driver` に合わせた **`1.3.2` 系列**（`1.3.2-pre.4`）、`@ankred/toolkit-dev` 統一、`AGENTS.md`／`LICENSE`（`GPL-3.0-only`）配置、`.github/workflows/release.yml` 導入が完了しています。
+
 - **調査日**: 2026-12-05
 - **対象リポジトリ**: `machirun` / `machirun-beluga` / `machirun-driver` / `toolkit-mapu` / `vr-overlay`
 - **調査範囲**: パッケージ・依存管理、バージョン定義・ビルド設定、CI/CD・リリース手順、ドキュメント・自動化スクリプト（`src/` 等のソースコード本体は対象外）
