@@ -6,8 +6,8 @@
 
 共通の運用ルール（コミットログ・SemVer・スクリプト統一・JSDoc）および Svelte 5 / TypeScript / BeerCSS の基本原則は、以下を参照してください：
 
-- 全プロジェクト共通規約: [`../docs/standards/common.md`](../docs/standards/common.md)
-- Svelte 5 / TypeScript / BeerCSS 規約: [`../docs/standards/stack-svelte-ts.md`](../docs/standards/stack-svelte-ts.md)
+- 全プロジェクト共通規約: [`../ankred-handler-one/standards/common.md`](../ankred-handler-one/standards/common.md)
+- Svelte 5 / TypeScript / BeerCSS 規約: [`../ankred-handler-one/standards/stack-svelte-ts.md`](../ankred-handler-one/standards/stack-svelte-ts.md)
 
 ---
 
