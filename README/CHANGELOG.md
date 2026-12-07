@@ -1,5 +1,11 @@
 # 更新履歴
 
+## [1.3.2-pre.5] - 2026-12-07
+
+### 🛠️ 変更・改善
+
+- toolkit-devをv1.0.0-pre.6へ追従 ([`a7343b9`](https://github.com/Ank-red/machirun/commit/a7343b9))
+
 ## [1.3.2-pre.4] - 2026-12-07
 
 ### ✨ 追加
