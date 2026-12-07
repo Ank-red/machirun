@@ -29,3 +29,7 @@ bun run check:ci
 # AIコンテキスト用Markdown出力 (context_machirun.md)
 bun run context
 ```
+
+## ライセンス
+
+本プロジェクトは [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE) の下で公開されています。
