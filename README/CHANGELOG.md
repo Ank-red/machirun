@@ -1,5 +1,15 @@
 # 更新履歴
 
+## [1.3.2-pre.4] - 2026-12-07
+
+### ✨ 追加
+
+- GNU GPL v3.0 LICENSE ファイルを設置し README.md にライセンス表記を追加 ([`67379ac`](https://github.com/Ank-red/machirun/commit/67379ac))
+
+### 🛠️ 変更・改善
+
+- バージョン体系を Machirun Driver に合わせて 1.3.2 系列へ統一し release.yml を追加 ([`6559ce7`](https://github.com/Ank-red/machirun/commit/6559ce7))
+
 ## [1.3.1] - 2026-12-05
 
 ### ✨ 追加
