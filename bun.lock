@@ -9,7 +9,7 @@
         "material-dynamic-colors": "^1.2.0",
       },
       "devDependencies": {
-        "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.4",
+        "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.5",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
         "@tsconfig/svelte": "^5.0.9",
         "@types/bun": "^1.4.5",
@@ -25,7 +25,7 @@
     },
   },
   "packages": {
-    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@github:Ank-red/toolkit-dev#5ee8226", { "bin": { "ank-dev": "./cli.ts", "ank-release": "./tools/release.ts", "ank-context": "./tools/context.ts", "ank-release-notes": "./tools/releaseNotes.ts", "ank-changelog": "./tools/changelog.ts", "ank-update": "./tools/update.ts" } }, "Ank-red-toolkit-dev-5ee8226", "sha512-3VHB/C6PvA6RYHr5r88OMI/8WxvoFx5gMpevuFJtljxnkOjWBcSeVhqoWGiwGSYNEC7y+2M/orfSbAhL2A/W5g=="],
+    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@github:Ank-red/toolkit-dev#0853e9f", { "bin": { "ank-dev": "./cli.ts", "ank-release": "./tools/release.ts", "ank-context": "./tools/context.ts", "ank-release-notes": "./tools/releaseNotes.ts", "ank-changelog": "./tools/changelog.ts", "ank-update": "./tools/update.ts" } }, "Ank-red-toolkit-dev-0853e9f", "sha512-Th5EPB9I8hXiMcJ6KJ5MZ5eXCalGCLxuNW9KlgYq38x6cxpCMYFpNElFUUugEfAKTA10JbsOoDr6lAJTgwBiFg=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 
