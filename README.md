@@ -1,37 +1,48 @@
 # Machirun (まちるん)
 
-VRChatワールド「町林市 - ドライブ＆フライト」向け Web アプリケーション（運行位置案内・町林市マップ・`Machirun Driver` ダウンロード／`.mchrn` 仕様書ポータル）。
+![Machirun 町林市 Web ポータル構成図](./README/img/overview.svg)
 
-※運転手向けの車載器システム・停留所エディタ・放送配信デスクトップアプリは [`machirun-driver`](https://github.com/Ank-red/machirun-driver) リポジトリへ分離されています。
+**Machirun（まちるん）** は、VRChat ワールド「町林市 - ドライブ＆フライト」を訪れる方向けの Web ポータル（[machirun.ank.red](https://machirun.ank.red)）です。
+路線バスの運行案内、ブラウザで閲覧できる町林市マップ、そして運転手向けデスクトップアプリ `Machirun Driver` 公式ページへの案内を提供しています。
 
-## ドキュメント
+## 主な機能
 
-- [コーディング規約 (Coding Standards)](./README/CODING_STANDARDS.md)
-- [更新履歴 (Changelog)](./README/CHANGELOG.md)
+- **運行位置案内（`/`）**: 町林市バスの乗客向けトップページです。リアルタイム運行位置案内機能の公開に向けて整備を進めており、町林市マップや運転手向けアプリ案内へ素早く移動できます。
+- **町林市マップ（`/map/`）**: 市内の路線バス経路・停留所・公共施設・商業店舗・観光スポットをブラウザ上で自由に拡大・検索できるインタラクティブ地図です。
+- **運転手向け案内 ＆ `.mchrn` 仕様書（`/download/`）**: 運転手向けデスクトップアプリ `Machirun Driver` 公式配布ページへの案内と、路線プリセット形式（`.mchrn`）のフォーマット仕様書を確認できます。
+
+## 町林市マップの見方
+
+町林市マップはインストール不要で、PC・スマートフォンのブラウザからそのまま利用できます。
+
+1. 上部ナビゲーションまたはトップ画面の **「町林市マップを開く」** から地図を表示します。
+2. 地図のドラッグで移動、マウスホイールやピンチ操作（または画面上の `+` / `-` ボタン）で拡大・縮小できます。
+3. 画面右上の **レイヤー切替** を開くと、以下の情報を自由に表示・非表示にできます：
+   - **路線バス**: 赤ルート・青ルートの運行経路および各停留所、バス営業所
+   - **公共施設・インフラ**: 市役所、病院、学校、警察・消防、郵便局、航空関係
+   - **商業施設・スポット**: コンビニ・飲食店・ドラッグストア・ガソリンスタンド・ショッピングセンター・観光地・神社
+4. 気になる停留所やアイコンをクリック／タップすると詳細情報を確認できます。
+
+## バス運転手の方へ（Machirun Driver）
+
+バスの車載器システム・停留所エディタ・車内 LCD 同期・放送配信機能を備えた運転手向けデスクトップアプリ **Machirun Driver** は、専用リポジトリで開発・配布しています。
+
+- **Machirun Driver 公式ダウンロードページ**: [https://ank-red.github.io/machirun-driver/](https://ank-red.github.io/machirun-driver/)
+- **ソースコード・リリース一覧**: [Ank-red/machirun-driver](https://github.com/Ank-red/machirun-driver)
+
+本ポータルでは、上記公式ページへの誘導と路線プリセット形式（`.mchrn`）仕様書の閲覧を提供しています。
+
+## 開発者向けドキュメント
+
+開発環境の構築・コマンド一覧・Cloudflare Pages デプロイ・検証ゲート・リリース運用については、以下のドキュメントを参照してください：
+
+- [開発ガイド (DEVELOPMENT.md)](./README/DEVELOPMENT.md)
+- [固有コーディング規約 (CODING_STANDARDS.md)](./README/CODING_STANDARDS.md)
+- [更新履歴 (CHANGELOG.md)](./README/CHANGELOG.md)
 - [エージェント運用規約 (AGENTS.md)](./AGENTS.md)
-
-## 開発コマンド
-
-```bash
-# 依存パッケージのインストール
-bun install
-
-# 開発サーバー起動 (Web)
-bun run dev
-
-# 本番ビルド (Cloudflare Pages 出力先: dist/)
-bun run build
-
-# 型・構文・フォーマットチェック（自動整形含む）
-bun run check
-
-# CI 用チェック（書き込みなし）
-bun run check:ci
-
-# AIコンテキスト用Markdown出力 (context_machirun.md)
-bun run context
-```
 
 ## ライセンス
 
 本プロジェクトは [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE) の下で公開されています。
+
+Copyleft 🄯 ANKRED All Rights Reversed.

@@ -5,32 +5,54 @@
 本リポジトリでは、ワークスペース先頭の共通フォルダ `ankred-handler-one`（並列パス `../ankred-handler-one/`）の以下ルールを適用する。
 ※個別ルールと競合する場合は、本ファイルおよび本リポジトリ内の仕様書を優先する。
 
-- 行動・運用ルール: [`../ankred-handler-one/COMMON_AGENTS.md`](../ankred-handler-one/COMMON_AGENTS.md)
-- 共通コーディング規約: [`../ankred-handler-one/standards/common.md`](../ankred-handler-one/standards/common.md)
+- 行動・運用ルール: `../ankred-handler-one/COMMON_AGENTS.md`（ローカル並列配置時のみ参照）
+- 共通コーディング規約: `../ankred-handler-one/standards/common.md`（ローカル並列配置時のみ参照）
 - 適用スタック規約:
-  - [`../ankred-handler-one/standards/stack-svelte-ts.md`](../ankred-handler-one/standards/stack-svelte-ts.md)
+  - `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）
 
-※単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
+※本リポジトリ単体での実装は **Processor（Undertaker）** として進め、複数リポジトリにまたがる仕様変更・共通化が必要な場合は **Handler One（管制）**（または司令）へ報告すること。単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
 
-## 2. プロジェクト概要・固有ドキュメント
+## 2. プロジェクト概要・進行教義・固有ドキュメント
 
-**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの乗客用 Web ポータル（運行位置案内・町林市マップ・`Machirun Driver` 配布／`.mchrn` 仕様書ポータル、Bun + Vite + Svelte 5 + Cloudflare Pages）。
+**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの乗客用 Web ポータル（運行位置案内・町林市マップ・運転手向け `Machirun Driver` 公式ページ誘導および `.mchrn` 仕様書・アプリ内蔵使い方ガイド、Bun + Vite + Svelte 5 + Cloudflare Pages）。
 
-- 概要・開発コマンド: [`README.md`](./README.md)
+- エンドユーザー向け概要・使い方: [`README.md`](./README.md)
+- 開発手順・ビルド・デプロイ・リリース運用: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
 - 固有コーディング規約: [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)
 - 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)（`machirun-driver` と同期した `1.3.2` 系列）
 - ライセンス: [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE)
-- エコシステム横断調査（アーカイブ）: [`docs/ecosystem-audit.md`](./docs/ecosystem-audit.md)（※最新の横断監査・規約管理は `../ankred-handler-one/` へ移管済み）
 
-## 3. リポジトリ固有の境界制約
+### ブランチ・Worktree・PR 運用原則
 
-- **運転手向け機能との分離**: バス運転手向け車載器・停留所エディタ・放送配信機能は別リポジトリ `machirun-driver` へ分離済みのため、本リポジトリへ持ち込まない。
-- **`public/map/` の保護**: QGIS2Web 出力の静的マップ資産（`public/map/`）は直接編集しない。表示調整は `vite.config.ts` のプラグイン注入で行い、フォーマット対象からも `bunfig.toml` で除外を維持する。
-- **自動デプロイへの配慮**: `prime` ブランチへの push で Cloudflare Pages へ自動公開されるため、未検証の変更を push しない。
+- **1 変更 1 ブランチ 1 PR**: `prime` ブランチへの直接コミット／直接 push を禁止し、目的別の作業ブランチ（`feat/*`, `fix/*`, `sec/*`, `docs/*`）から `gh pr create --base prime` で Pull Request を提出する（最終承認・マージは司令が実施）。
+- **単一戦区内の並列展開（`.worktrees/`）**: 同一リポジトリ内で複数タスクを並列実装する場合は、`.worktrees/<branch>`（`.gitignore` 対象）で物理ディレクトリを分離し、ファイル境界契約を守って競合を防止する。
+- **PR 同梱プレリリース**: プレリリース更新時は作業ブランチ上で `bun run release:pre -- --no-push` によりバージョン更新コミットを PR に同梱し、`prime` マージ後に `.github/workflows/release.yml` で自動タグ作成・GitHub Pre-release 公開まで完走させる。
+
+## 3. リポジトリ固有の境界制約・不変条件
+
+以下の 2 大不変条件および境界制約を例外なく厳守する。
+
+1. **【不変条件 1】公開マップへの未許諾生測量データの配置禁止**:
+   - 公開マップ（`public/map/` を含む全公開アセット）へ未許諾の生測量データを配置してはならない。
+2. **【不変条件 2】ルートログのオンライン共有機能の完全禁止**:
+   - ルートログのオンライン共有機能を一切設けてはならない（Machirun 系エコシステム全体で外部通信を行うのは `Machirun Driver` → `Machirun` バスロケ連携のみ）。
+
+- **運転手向け機能および配布責務の分離**:
+  - バス運転手向け車載器・停留所エディタ・放送配信機能は別リポジトリ `machirun-driver` へ分離済みのため、本リポジトリへ持ち込まない。
+  - `Machirun Driver` 公式ダウンロードページの配布責務は `machirun-driver` リポジトリ（`https://ank-red.github.io/machirun-driver/`）へ移管済みであり、本リポジトリは公式ページへの安全なリンク誘導（および `.mchrn` 仕様書の案内）のみを担当する。
+- **`public/map/` の保護**:
+  - QGIS2Web 出力の静的マップ資産（`public/map/`）は直接編集しない。表示調整は `vite.config.ts` のプラグイン注入で行い、フォーマット対象からも `bunfig.toml` で除外を維持する。
+- **Bun ランタイム固定（`bun --bun`）**:
+  - Node.js 同居環境での設定読込エラーを防ぐため、フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
+- **セキュリティヘッダと自動デプロイへの配慮**:
+  - `public/_headers` の CSP 等セキュリティヘッダ（特に `/map/*` の外部通信遮断方針）を不用意に緩和しない。
+  - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages へ自動公開されるため、全検証ゲート未通過の変更を統合しない。
 
 ## 4. 検証ゲート（完了報告前に必須実行）
 
 コードを変更したら、完了報告前に以下がエラー・警告ゼロで通過することを確認する：
 
 - 型・Svelte・フォーマットチェック: `bun run check`（CI 同等検証: `bun run check:ci`）
+- ユニットテスト: `bun test`
 - 本番ビルド確認: `bun run build`
+- UI 実測検収（UI 変更時必須）: 開発／プレビューサーバーを起動し、`chrome-devtools` MCP で実描画・レイアウト崩れ（PC 1280px / モバイル 390px）・テーマ切替・コンソールエラーゼロを実測確認する（確認後は起動したサーバープロセスを必ず終了する）。
