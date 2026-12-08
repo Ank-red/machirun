@@ -5,6 +5,10 @@ on:
     branches:
       - prime # メインブランチ
 
+concurrency:
+  group: deploy-machirun-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -14,6 +18,8 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Bunのセットアップ
         uses: oven-sh/setup-bun@v2
@@ -25,6 +31,9 @@ jobs:
 
       - name: 型・構文・フォーマットチェック
         run: bun run check:ci
+
+      - name: ユニットテスト実行
+        run: bun test
 
       - name: ビルド処理
         run: bun run build
