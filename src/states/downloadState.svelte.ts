@@ -1,10 +1,34 @@
-import type { DriverReleaseInfo, ReleaseDownloadUrls } from "../core/types";
+import {
+  DRIVER_RELEASES_URL,
+  DRIVER_REPO_URL,
+  DRIVER_SITE_URL,
+} from "../core/portalUtils";
+import type { PortalDocTab } from "../core/types";
 
-/** Machirun Driver 公式リポジトリ URL */
-export const DRIVER_REPO_URL = "https://github.com/Ank-red/machirun-driver";
+export { DRIVER_RELEASES_URL, DRIVER_REPO_URL, DRIVER_SITE_URL };
 
-/** Machirun Driver Releases ページ URL */
-export const DRIVER_RELEASES_URL = `${DRIVER_REPO_URL}/releases`;
+/** タブ一覧定義（順序はキーボードナビゲーションと一致させる） */
+export const PORTAL_DOC_TABS: readonly {
+  id: PortalDocTab;
+  label: string;
+  icon: string;
+}[] = [
+  {
+    id: "driver",
+    label: "Driver 公式配布案内",
+    icon: "download",
+  },
+  {
+    id: "guide",
+    label: "ポータル使い方ガイド",
+    icon: "menu_book",
+  },
+  {
+    id: "spec",
+    label: ".mchrn 形式仕様書",
+    icon: "description",
+  },
+];
 
 /** アーカイブ構造のツリー図 */
 export const ARCHIVE_TREE_SAMPLE = `example_route.mchrn (ZIP Archive)
@@ -97,98 +121,71 @@ export const PRESET_JSON_SAMPLE = JSON.stringify(
   2,
 );
 
-interface GitHubAsset {
-  name?: string;
-  browser_download_url?: string;
-}
-
-interface GitHubRelease {
-  tag_name?: string;
-  prerelease?: boolean;
-  draft?: boolean;
-  html_url?: string;
-  assets?: GitHubAsset[];
-}
-
-function parseReleaseAssets(assets: GitHubAsset[] = []): ReleaseDownloadUrls {
-  const urls: ReleaseDownloadUrls = {
-    windows: null,
-    rpm: null,
-    deb: null,
-    appImage: null,
-  };
-  for (const asset of assets) {
-    const name = asset.name ?? "";
-    const url = asset.browser_download_url ?? "";
-    if (!url) continue;
-    if (name.endsWith("-setup.exe")) urls.windows = url;
-    else if (name.endsWith(".rpm")) urls.rpm = url;
-    else if (name.endsWith(".deb")) urls.deb = url;
-    else if (name.endsWith(".AppImage")) urls.appImage = url;
+/**
+ * URL のクエリパラメータ（`?tab=...`）から有効な初期タブを解決する。
+ */
+function resolveTabFromLocation(): PortalDocTab {
+  if (typeof window === "undefined") {
+    return "driver";
   }
-  return urls;
+  const param = new URLSearchParams(window.location.search).get("tab");
+  if (param === "driver" || param === "guide" || param === "spec") {
+    return param;
+  }
+  return "driver";
 }
 
 /**
- * ダウンロード・仕様書ページの状態管理クラス
+ * ダウンロード誘導・使い方ガイド・仕様書ページの状態管理クラス。
  */
 class DownloadState {
   /** 現在選択されている表示タブ */
-  activeTab = $state<"download" | "spec">("download");
-
-  /** リリース情報の読み込み中フラグ */
-  isLoading = $state(true);
-
-  /** 最新リリースの取得結果 */
-  release = $state<DriverReleaseInfo | null>(null);
-
-  /** リリース取得に失敗した場合のエラーメッセージ */
-  errorMessage = $state<string | null>(null);
+  activeTab = $state<PortalDocTab>("driver");
 
   /**
-   * Machirun Driver の最新リリース情報を GitHub Releases API から取得する
-   * （安定版が未公開の場合は最新プレリリースへフォールバック）
+   * ページマウント時に URL クエリから初期タブを反映する。
    */
-  async fetchLatestRelease(): Promise<void> {
-    this.isLoading = true;
-    this.errorMessage = null;
+  syncFromLocation(): void {
+    this.activeTab = resolveTabFromLocation();
+  }
 
-    try {
-      let data: GitHubRelease | null = null;
-      const latestRes = await fetch(
-        "https://api.github.com/repos/Ank-red/machirun-driver/releases/latest",
-      );
+  /**
+   * 表示タブを切り替える。
+   */
+  selectTab(tab: PortalDocTab): void {
+    this.activeTab = tab;
+  }
 
-      if (latestRes.ok) {
-        data = (await latestRes.json()) as GitHubRelease;
-      } else {
-        const listRes = await fetch(
-          "https://api.github.com/repos/Ank-red/machirun-driver/releases?per_page=5",
-        );
-        if (listRes.ok) {
-          const list = (await listRes.json()) as GitHubRelease[];
-          data = list.find((item) => !item.draft) ?? null;
-        }
-      }
+  /**
+   * WAI-ARIA Tabs パターンに従ったキーボード操作（左右矢印・Home・End）を処理する。
+   */
+  handleTabKeydown(event: KeyboardEvent, currentIndex: number): void {
+    const count = PORTAL_DOC_TABS.length;
+    let nextIndex: number | null = null;
 
-      if (!data || !data.tag_name) {
-        this.release = null;
-        return;
-      }
-
-      this.release = {
-        version: data.tag_name,
-        isPrerelease: Boolean(data.prerelease),
-        htmlUrl: data.html_url || DRIVER_RELEASES_URL,
-        urls: parseReleaseAssets(data.assets),
-      };
-    } catch (err) {
-      console.error("Failed to fetch Machirun Driver releases:", err);
-      this.errorMessage =
-        "最新リリースの取得に失敗しました。GitHub Releases ページから直接ダウンロードしてください。";
-    } finally {
-      this.isLoading = false;
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % count;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + count) % count;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = count - 1;
     }
+
+    if (nextIndex === null) {
+      return;
+    }
+
+    const nextTab = PORTAL_DOC_TABS[nextIndex];
+    if (!nextTab) {
+      return;
+    }
+
+    event.preventDefault();
+    this.activeTab = nextTab.id;
+    const targetButton = document.getElementById(`tab-${nextTab.id}`);
+    targetButton?.focus();
   }
 }
 

@@ -1,5 +1,7 @@
 /// <reference types="svelte" />
 /// <reference types="vite/client" />
+import type { ReadmeTocItem } from "@ankred/toolkit-dev/readme";
+import type {} from "beercss";
 
 declare global {
   const __APP_TITLE__: string;
@@ -9,6 +11,10 @@ declare global {
   const __APP_AUTHOR_NAME__: string;
   const __APP_AUTHOR_URL__: string;
   const __APP_REPOSITORY_URL__: string;
+  const __APP_REPOSITORY_NAME__: string;
+  const __APP_LICENSE__: string;
+  const __APP_README_HTML__: string;
+  const __APP_README_TOC__: ReadmeTocItem[];
 }
 
 export {};

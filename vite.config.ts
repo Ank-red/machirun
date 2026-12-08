@@ -1,9 +1,14 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, sep } from "node:path";
 import { createAppDefines, extractAppMeta } from "@ankred/toolkit-dev/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
 import packageJson from "./package.json" with { type: "json" };
+import {
+  escapeHtmlAttr,
+  patchMapHtml,
+  resolveSafeTrailingSlashRedirect,
+} from "./src/core/portalUtils.ts";
 
 export default defineConfig(() => {
   const appMeta: Record<string, string> = {
@@ -13,7 +18,12 @@ export default defineConfig(() => {
   return {
     root: resolve(import.meta.dirname, "src/pages"),
     publicDir: resolve(import.meta.dirname, "public"),
-    define: createAppDefines({ packageJson, includeChangelog: false }),
+    define: createAppDefines({
+      packageJson,
+      cwd: import.meta.dirname,
+      includeChangelog: false,
+      includeReadme: true,
+    }),
     plugins: [
       machirunMapPlugin(),
       {
@@ -21,14 +31,14 @@ export default defineConfig(() => {
         transformIndexHtml: {
           order: "pre",
           handler: (html: string): string =>
-            html.replace(/\{(.*?)\}/g, (match, key) => appMeta[key] ?? match),
+            html.replace(/\{([A-Z0-9_]+)\}/g, (match, key: string) =>
+              Object.hasOwn(appMeta, key)
+                ? escapeHtmlAttr(appMeta[key] ?? "")
+                : match,
+            ),
         },
       },
-      svelte({
-        compilerOptions: {
-          warningFilter: (warning) => !warning.code.startsWith("a11y_"),
-        },
-      }),
+      svelte(),
     ],
     build: {
       outDir: resolve(import.meta.dirname, "dist"),
@@ -36,6 +46,10 @@ export default defineConfig(() => {
       rollupOptions: {
         input: {
           passenger: resolve(import.meta.dirname, "src/pages/index.html"),
+          cityMap: resolve(
+            import.meta.dirname,
+            "src/pages/city-map/index.html",
+          ),
           download: resolve(
             import.meta.dirname,
             "src/pages/download/index.html",
@@ -52,56 +66,54 @@ export default defineConfig(() => {
 });
 
 /**
- * public/map/index.html にフルスクリーン表示用CSSを自動注入するプラグイン
- * （元のGISファイルを一切書き換えずに dev / build 両方で適用する）
+ * 解決後のパスが基準ディレクトリ配下に収まっているか検証する。
+ */
+function isInsideDirectory(baseDir: string, targetPath: string): boolean {
+  const normalizedBase = baseDir.endsWith(sep) ? baseDir : `${baseDir}${sep}`;
+  return targetPath.startsWith(normalizedBase);
+}
+
+/**
+ * `public/map/index.html` にフルスクリーン表示用 CSS と単独アクセス時の戻り導線を自動注入するプラグイン
+ * （元の GIS ファイルを一切書き換えずに dev / build 両方で適用する）
  */
 function machirunMapPlugin(): Plugin {
-  const INJECT_STYLE = `<style>
-html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; }
-#map { width: 100vw !important; height: 100vh !important; }
-</style></head>`;
-
-  const patchHtml = (html: string): string =>
-    html.includes("</head>") ? html.replace("</head>", INJECT_STYLE) : html;
+  const pagesRoot = resolve(import.meta.dirname, "src/pages");
+  const publicRoot = resolve(import.meta.dirname, "public");
 
   return {
     name: "machirun-map-fullscreen",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const [url, query] = (req.url ?? "").split("?");
+        const rawUrl = req.url ?? "";
+        const [pathname] = rawUrl.split("?");
 
-        // 末尾スラッシュなしの場合、src/pages または public 配下に index.html があればリダイレクト
-        if (url && url !== "/" && !url.endsWith("/") && !url.includes(".")) {
-          const rel = url.replace(/^\/+/, "");
-          const pageHtml = resolve(
-            import.meta.dirname,
-            "src/pages",
-            rel,
-            "index.html",
-          );
-          const publicHtml = resolve(
-            import.meta.dirname,
-            "public",
-            rel,
-            "index.html",
-          );
+        // 末尾スラッシュなしの場合、安全なパスかつ index.html が実在するときのみリダイレクト
+        const safeRedirect = resolveSafeTrailingSlashRedirect(rawUrl);
+        if (safeRedirect) {
+          const [redirectPath = ""] = safeRedirect.split("?");
+          const rel = redirectPath.slice(1, -1);
+          const pageHtml = resolve(pagesRoot, rel, "index.html");
+          const publicHtml = resolve(publicRoot, rel, "index.html");
 
-          if (existsSync(pageHtml) || existsSync(publicHtml)) {
+          const hasPage =
+            isInsideDirectory(pagesRoot, pageHtml) && existsSync(pageHtml);
+          const hasPublic =
+            isInsideDirectory(publicRoot, publicHtml) && existsSync(publicHtml);
+
+          if (hasPage || hasPublic) {
             res.statusCode = 302;
-            res.setHeader("Location", query ? `${url}/?${query}` : `${url}/`);
+            res.setHeader("Location", safeRedirect);
             res.end();
             return;
           }
         }
 
-        // /map/ のフルスクリーンCSS注入
-        if (url === "/map/" || url === "/map/index.html") {
-          const mapHtmlPath = resolve(
-            import.meta.dirname,
-            "public/map/index.html",
-          );
+        // /map/ のフルスクリーン CSS および直接アクセス時戻り導線の注入
+        if (pathname === "/map/" || pathname === "/map/index.html") {
+          const mapHtmlPath = resolve(publicRoot, "map/index.html");
           if (existsSync(mapHtmlPath)) {
-            const html = patchHtml(readFileSync(mapHtmlPath, "utf-8"));
+            const html = patchMapHtml(readFileSync(mapHtmlPath, "utf-8"));
             res.setHeader("Content-Type", "text/html; charset=utf-8");
             res.end(html);
             return;
@@ -115,7 +127,7 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
       const distMapHtml = resolve(import.meta.dirname, "dist/map/index.html");
       if (existsSync(distMapHtml)) {
         const html = readFileSync(distMapHtml, "utf-8");
-        writeFileSync(distMapHtml, patchHtml(html), "utf-8");
+        writeFileSync(distMapHtml, patchMapHtml(html), "utf-8");
       }
     },
   };

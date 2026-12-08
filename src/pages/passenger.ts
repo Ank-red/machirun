@@ -2,10 +2,10 @@ import "beercss";
 import "material-dynamic-colors";
 import "../main.scss";
 import { mount } from "svelte";
+import { themeState } from "../states/themeState.svelte";
 import PassengerApp from "./Passenger.svelte";
 
-ui("mode", "auto");
-await ui("theme", "#106f10");
+await themeState.initialize();
 
 /** 乗客向け案内アプリケーションのマウントインスタンス */
 const app = mount(PassengerApp, {

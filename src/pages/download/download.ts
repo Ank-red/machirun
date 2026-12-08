@@ -2,12 +2,12 @@ import "beercss";
 import "material-dynamic-colors";
 import "../../main.scss";
 import { mount } from "svelte";
+import { themeState } from "../../states/themeState.svelte";
 import DownloadView from "./Download.svelte";
 
-ui("mode", "auto");
-await ui("theme", "#106f10");
+await themeState.initialize();
 
-/** ダウンロードおよび仕様書ページのマウントインスタンス */
+/** ダウンロード誘導・使い方ガイド・仕様書ページのマウントインスタンス */
 const app = mount(DownloadView, {
   target: document.getElementById("app")!,
 });
