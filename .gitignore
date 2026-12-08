@@ -7,11 +7,23 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build outputs
 node_modules
 dist
 dist-ssr
 *.local
 .svelte-check
+.wrangler/
+
+# Git worktrees
+.worktrees/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+.dev.vars*
+!.dev.vars.example
 
 # Editor directories and files
 .vscode/*
