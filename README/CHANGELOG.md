@@ -1,5 +1,15 @@
 # 更新履歴
 
+## [1.3.2-pre.6] - 2026-12-08
+
+### ✨ 追加
+
+- Cloudflare Pages 向け厳格 CSP とポータル安全ユーティリティを追加 ([`a5364fa`](https://github.com/Ank-red/machirun/commit/a5364fa))
+
+### 🛠️ 変更・改善
+
+- Driver配布を公式サイトへ移管し共通ヘッダー付きマップ・テーマ切替・内蔵ガイド・A11y対応を刷新 ([`c3d63cd`](https://github.com/Ank-red/machirun/commit/c3d63cd))
+
 ## [1.3.2-pre.5] - 2026-12-07
 
 ### 🛠️ 変更・改善
