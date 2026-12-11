@@ -11,7 +11,7 @@ export default defineConfig(() => {
   };
 
   return {
-    root: resolve(import.meta.dirname, "src/pages"),
+    root: import.meta.dirname,
     publicDir: resolve(import.meta.dirname, "public"),
     define: createAppDefines({
       packageJson,
@@ -39,7 +39,7 @@ export default defineConfig(() => {
       emptyOutDir: true,
       rollupOptions: {
         input: {
-          passenger: resolve(import.meta.dirname, "src/pages/index.html"),
+          passenger: resolve(import.meta.dirname, "index.html"),
         },
         output: {
           entryFileNames: "assets/[name].[hash].js",
