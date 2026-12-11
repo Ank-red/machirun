@@ -7,187 +7,27 @@
     "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
 }
 
-html,
-body {
-  margin: 0;
-  max-width: 100%;
-  overflow-x: clip;
-}
-
-body {
-  background-color: var(--background);
-  color: var(--on-background);
-  display: flex;
-  flex-direction: column;
-  min-height: 100dvh;
-}
-
+/* フッターを常に画面下端へ置く */
 #app {
   display: flex;
-  flex: 1 0 auto;
   flex-direction: column;
   min-height: 100dvh;
-  width: 100%;
 }
 
-* {
-  box-sizing: border-box;
-  scrollbar-color: rgb(128 128 128 / 35%) transparent;
-  scrollbar-width: thin;
+#app > footer {
+  margin-top: auto;
 }
 
-::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: rgb(128 128 128 / 35%);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(128 128 128 / 60%);
-}
-
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* ライトモード時の枠線ボタンの視認性・コントラストを補強 */
-:is(button, .button).border {
-  border-color: var(--outline);
-}
-
-/* インラインコードとコードブロックのライト／ダーク両対応コントラスト */
-code {
-  background-color: var(--surface-container-high);
-  border-radius: 0.3rem;
-  color: var(--on-surface);
-  font-family:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-    monospace;
-  font-size: 0.875em;
-  padding: 0.1rem 0.35rem;
-}
-
-pre code {
-  background-color: transparent;
-  padding: 0;
-}
-
-/* ビルド時サニタイズ済み README ガイド表示用の共通スタイル */
+/* ビルド時サニタイズ済み README の見出しを本文の大きさに合わせる */
 .readme-content {
-  color: var(--on-surface);
-  line-height: 1.75;
   overflow-wrap: anywhere;
-  text-align: left;
 }
 
-.readme-content h1,
-.readme-content h2,
-.readme-content h3,
-.readme-content h4 {
-  color: var(--on-surface);
-  font-weight: 700;
-  line-height: 1.4;
-  margin-block: 1.4rem 0.65rem;
+.readme-content :is(h1, h2, h3) {
+  font-size: 1.25rem;
 }
 
-.readme-content h1:first-child,
-.readme-content h2:first-child {
-  margin-block-start: 0;
-}
-
-.readme-content h1 {
-  font-size: 1.45rem;
-}
-
-.readme-content h2 {
-  border-bottom: 1px solid var(--outline-variant);
-  font-size: 1.2rem;
-  padding-bottom: 0.3rem;
-}
-
-.readme-content h3 {
-  font-size: 1.05rem;
-}
-
-.readme-content p {
-  margin-block: 0.65rem;
-}
-
-.readme-content ul,
-.readme-content ol {
-  margin-block: 0.65rem;
-  padding-inline-start: 1.4rem;
-}
-
-.readme-content li {
-  margin-block: 0.3rem;
-}
-
-.readme-content a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
-.readme-content a:hover {
-  opacity: 0.85;
-}
-
-.readme-content pre {
-  background-color: var(--surface-container-highest);
-  border: 1px solid var(--outline-variant);
-  border-radius: 0.6rem;
-  color: var(--on-surface);
-  font-size: 0.84rem;
-  line-height: 1.5;
-  margin-block: 0.75rem;
+.readme-content :is(img, pre, table) {
   max-width: 100%;
   overflow-x: auto;
-  padding: 0.9rem 1rem;
-}
-
-.readme-content blockquote,
-.readme-content .markdown-alert {
-  background-color: var(--surface-container-low);
-  border-inline-start: 4px solid var(--primary);
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: var(--on-surface);
-  margin: 0.85rem 0;
-  padding: 0.75rem 1rem;
-}
-
-.readme-content img {
-  border-radius: 0.5rem;
-  display: block;
-  height: auto;
-  max-width: 100%;
-}
-
-.readme-content table {
-  border-collapse: collapse;
-  display: block;
-  margin-block: 0.85rem;
-  max-width: 100%;
-  overflow-x: auto;
-  width: 100%;
-}
-
-.readme-content th,
-.readme-content td {
-  border: 1px solid var(--outline-variant);
-  padding: 0.45rem 0.65rem;
-  text-align: left;
-}
-
-.readme-content th {
-  background-color: var(--surface-container-high);
 }
