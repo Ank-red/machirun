@@ -44,9 +44,6 @@ bun test
 # 自社タグ依存追従 ＋ パッケージ更新 (@ankred/toolkit-dev)
 bun run update
 
-# AI コンテキスト用 Markdown 出力 (context_machirun.md)
-bun run context
-
 # 更新履歴 README/CHANGELOG.md 生成
 bun run changelog
 
@@ -101,7 +98,7 @@ PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで�
 ### 1 変更 1 ブランチ 1 PR
 
 - `prime` ブランチへの直接コミット／直接 push は禁止です。
-- 目的別の作業ブランチ（`feat/*`, `fix/*`, `sec/*`, `docs/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
+- 目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
 - PR 作成および `prime` への push 時に `.github/workflows/ci.yml`（`permissions: contents: read`）が自動実行され、`bun install --frozen-lockfile` → `bun run check:ci` → `bun test` → `bun run build` を検証します。
 
 ### 自動プレリリース（`.github/workflows/release.yml`）

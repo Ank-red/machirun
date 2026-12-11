@@ -42,6 +42,6 @@
 - **エンドユーザー向けドキュメント分離**:
   - ルート `README.md` は町林市訪問者・バス乗客向けの機能紹介・利用ガイドに専念し、開発手順・ビルド・デプロイ・リリース運用は [`DEVELOPMENT.md`](./DEVELOPMENT.md) に分離する。
 - **バージョン管理・リリース**:
-  - SemVer（`machirun-driver` と同期した `1.3.2` 系列）を採用し、`@ankred/toolkit-dev`（`ank-release` / `ank-changelog` / `ank-release-notes` / `ank-update`）および `.github/workflows/release.yml` で管理する。
+  - SemVer（`machirun-driver` と同期した `1.4.0` 系列）を採用し、`@ankred/toolkit-dev`（`ank-release` / `ank-changelog` / `ank-release-notes` / `ank-update`）および `.github/workflows/release.yml` で管理する。
 - **ライセンス**:
   - GNU General Public License v3.0 (`GPL-3.0-only`) を適用し、リポジトリ直下の [`LICENSE`](../LICENSE) および `package.json` / `README.md` の記載（`Copyleft 🄯 ANKRED All Rights Reversed.` 含む）を維持する。
