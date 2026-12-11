@@ -10,7 +10,7 @@
 - 適用スタック規約:
   - `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）
 
-※本リポジトリ単体での実装は **Processor（Undertaker）** として進め、複数リポジトリにまたがる仕様変更・共通化が必要な場合は **Handler One（管制）**（または司令）へ報告すること。単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
+※複数リポジトリにまたがる仕様変更・共通化が必要な場合はユーザーへ報告すること。単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
 
 ## 2. プロジェクト概要・進行教義・固有ドキュメント
 
@@ -19,13 +19,17 @@
 - エンドユーザー向け概要・使い方: [`README.md`](./README.md)
 - 開発手順・ビルド・デプロイ・リリース運用: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
 - 固有コーディング規約: [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)
-- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)（`machirun-driver` と同期した `1.3.2` 系列）
+- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)（`machirun-driver` と同期した `1.4.0` 系列）
 - ライセンス: [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE)
 
 ### ブランチ・Worktree・PR 運用原則
 
-- **1 変更 1 ブランチ 1 PR**: `prime` ブランチへの直接コミット／直接 push を禁止し、目的別の作業ブランチ（`feat/*`, `fix/*`, `sec/*`, `docs/*`）から `gh pr create --base prime` で Pull Request を提出する（最終承認・マージは司令が実施）。
-- **単一戦区内の並列展開（`.worktrees/`）**: 同一リポジトリ内で複数タスクを並列実装する場合は、`.worktrees/<branch>`（`.gitignore` 対象）で物理ディレクトリを分離し、ファイル境界契約を守って競合を防止する。
+- **1 変更 1 ブランチ 1 PR**: `prime` ブランチへの直接コミット／直接 push を禁止し、目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）から `gh pr create --base prime` で Pull Request を提出する（最終承認・マージはユーザーが実施）。
+- **平易な日本語コミット規約**:
+  - 接頭辞は `Add:`（追加）/ `Change:`（変更）/ `Fix:`（修正）/ `Remove:`（削除）/ `Dev:` の 5 種のみとし、使う人から見た変化で選ぶ。
+  - `Add:` / `Change:` / `Fix:` / `Remove:` の 1 行目には関数名・ファイル名・技術専門用語を書かず、使う人から見た変化を平易な日本語で記述する。
+  - 裏方実装・CI・規約整備・依存更新・バージョン更新など、使う人から見た挙動が変わらない変更はすべて `Dev:` とする。
+- **単一リポジトリ内の並列展開（`.worktrees/`）**: 同一リポジトリ内で複数タスクを並列実装する場合は、`.worktrees/<branch>`（`.gitignore` 対象）で物理ディレクトリを分離し、ファイル境界契約を守って競合を防止する。
 - **PR 同梱プレリリース**: プレリリース更新時は作業ブランチ上で `bun run release:pre -- --no-push` によりバージョン更新コミットを PR に同梱し、`prime` マージ後に `.github/workflows/release.yml` で自動タグ作成・GitHub Pre-release 公開まで完走させる。
 
 ## 3. リポジトリ固有の境界制約・不変条件
@@ -44,7 +48,7 @@
   - Node.js 同居環境での設定読込エラーを防ぐため、フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
 - **セキュリティヘッダと自動デプロイへの配慮**:
   - `public/_headers` の CSP 等セキュリティヘッダ（`connect-src 'self'` による外部通信遮断方針）を不用意に緩和しない。
-  - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages へ自動公開されるため、全検証ゲート未通過の変更を統合しない。
+  - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages の Preview 環境へ、安定版タグ（`vX.Y.Z`）で本番環境へ自動配備されるため、全検証ゲート未通過の変更を統合しない。
 
 ## 4. 検証ゲート（完了報告前に必須実行）
 

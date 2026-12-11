@@ -1,5 +1,15 @@
 # 更新履歴
 
+## [1.4.0-pre.1] - 2026-12-12
+
+### 🛠️ 変更・改善
+
+- 画面を標準の見た目へ整理し、狭い画面でもメニューが横にはみ出さないように改善 ([`5829509`](https://github.com/Ank-red/machirun/commit/5829509))
+
+### 🗑️ 削除
+
+- 町林市マップと旧配布ページを廃止し、旧アドレスはトップと Machirun Driver 公式サイトへ転送 ([`7a2241b`](https://github.com/Ank-red/machirun/commit/7a2241b))
+
 ## [1.3.2-pre.6] - 2026-12-08
 
 ### ✨ 追加
@@ -9,6 +19,10 @@
 ### 🛠️ 変更・改善
 
 - Driver配布を公式サイトへ移管し共通ヘッダー付きマップ・テーマ切替・内蔵ガイド・A11y対応を刷新 ([`c3d63cd`](https://github.com/Ank-red/machirun/commit/c3d63cd))
+
+### 🗑️ 削除
+
+- 公開リポジトリ上の秘匿横断監査ファイル docs/ecosystem-audit.md を削除 ([`fe8b17a`](https://github.com/Ank-red/machirun/commit/fe8b17a))
 
 ## [1.3.2-pre.5] - 2026-12-07
 

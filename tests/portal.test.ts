@@ -108,10 +108,7 @@ describe("セキュリティ設定・インフラ設定", () => {
   });
 
   it("index.html でズーム阻害の viewport 属性が存在しない", () => {
-    const content = readFileSync(
-      resolve(REPO_ROOT, "src/pages/index.html"),
-      "utf-8",
-    );
+    const content = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
     expect(content).not.toContain("user-scalable=no");
     expect(content).not.toContain("maximum-scale=1");
   });

@@ -44,9 +44,6 @@ bun test
 # 自社タグ依存追従 ＋ パッケージ更新 (@ankred/toolkit-dev)
 bun run update
 
-# AI コンテキスト用 Markdown 出力 (context_machirun.md)
-bun run context
-
 # 更新履歴 README/CHANGELOG.md 生成
 bun run changelog
 
@@ -58,7 +55,11 @@ bun run release:pre -- --no-push
 
 ## 3. Cloudflare Pages デプロイ構成
 
-- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、GitHub Actions（`.github/workflows/deploy.yml`）から検証ゲート通過後に `wrangler pages deploy dist --project-name=machirun --branch=prime` で公開します。
+- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、GitHub Actions（`.github/workflows/deploy.yml`）から検証ゲート通過後に `wrangler pages deploy` で公開します。
+- **配備先の切り分け**:
+  - `prime` への push: Preview 環境（`--branch=preview`）へ配備します。
+  - 安定版タグ（`vX.Y.Z`）の push: 本番環境（`--branch=prime`、`machirun.ank.red`）へ配備します。`-pre` 付きのプレリリースタグは本番へ配備しません。
+  - 手動実行（`workflow_dispatch`）: `preview` / `production` を選んで配備できます。
 - **`wrangler.toml`**: 出力ディレクトリとして `pages_build_output_dir = "./dist"` を定義します。
 - **同時実行制御**: `.github/workflows/deploy.yml` に `concurrency`（`deploy-machirun-${{ github.ref }}`, `cancel-in-progress: false`）を設定し、連続マージ時のデプロイ競合を防止します。
 - **必要な GitHub Secrets**:
@@ -97,7 +98,7 @@ PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで�
 ### 1 変更 1 ブランチ 1 PR
 
 - `prime` ブランチへの直接コミット／直接 push は禁止です。
-- 目的別の作業ブランチ（`feat/*`, `fix/*`, `sec/*`, `docs/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
+- 目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
 - PR 作成および `prime` への push 時に `.github/workflows/ci.yml`（`permissions: contents: read`）が自動実行され、`bun install --frozen-lockfile` → `bun run check:ci` → `bun test` → `bun run build` を検証します。
 
 ### 自動プレリリース（`.github/workflows/release.yml`）
