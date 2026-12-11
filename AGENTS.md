@@ -44,7 +44,7 @@
   - Node.js 同居環境での設定読込エラーを防ぐため、フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
 - **セキュリティヘッダと自動デプロイへの配慮**:
   - `public/_headers` の CSP 等セキュリティヘッダ（`connect-src 'self'` による外部通信遮断方針）を不用意に緩和しない。
-  - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages へ自動公開されるため、全検証ゲート未通過の変更を統合しない。
+  - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages の Preview 環境へ、安定版タグ（`vX.Y.Z`）で本番環境へ自動配備されるため、全検証ゲート未通過の変更を統合しない。
 
 ## 4. 検証ゲート（完了報告前に必須実行）
 

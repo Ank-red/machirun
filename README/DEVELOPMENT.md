@@ -58,7 +58,11 @@ bun run release:pre -- --no-push
 
 ## 3. Cloudflare Pages デプロイ構成
 
-- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、GitHub Actions（`.github/workflows/deploy.yml`）から検証ゲート通過後に `wrangler pages deploy dist --project-name=machirun --branch=prime` で公開します。
+- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、GitHub Actions（`.github/workflows/deploy.yml`）から検証ゲート通過後に `wrangler pages deploy` で公開します。
+- **配備先の切り分け**:
+  - `prime` への push: Preview 環境（`--branch=preview`）へ配備します。
+  - 安定版タグ（`vX.Y.Z`）の push: 本番環境（`--branch=prime`、`machirun.ank.red`）へ配備します。`-pre` 付きのプレリリースタグは本番へ配備しません。
+  - 手動実行（`workflow_dispatch`）: `preview` / `production` を選んで配備できます。
 - **`wrangler.toml`**: 出力ディレクトリとして `pages_build_output_dir = "./dist"` を定義します。
 - **同時実行制御**: `.github/workflows/deploy.yml` に `concurrency`（`deploy-machirun-${{ github.ref }}`, `cancel-in-progress: false`）を設定し、連続マージ時のデプロイ競合を防止します。
 - **必要な GitHub Secrets**:
