@@ -13,20 +13,12 @@
     <h1 class="hero-title">町林市バス 運行位置案内</h1>
     <p class="hero-lead">
       乗客向けのリアルタイム運行位置案内機能は現在準備中です。<br />
-      公開までの間は、町林市マップおよび運転手向けデスクトップアプリ（Machirun Driver）の公式サイトをご利用いただけます。
+      運転手向けデスクトップアプリ（Machirun Driver）は公式サイトから入手できます。
     </p>
 
     <div class="action-nav">
-      <a class="button primary" href="/city-map/">
-        <i aria-hidden="true">map</i>
-        <span>町林市マップを開く</span>
-      </a>
-      <a class="button border" href="/download/?tab=guide">
-        <i aria-hidden="true">menu_book</i>
-        <span>ポータル使い方ガイド</span>
-      </a>
       <a
-        class="button border"
+        class="button primary"
         href={DRIVER_SITE_URL}
         target="_blank"
         rel="noopener noreferrer"
@@ -38,20 +30,6 @@
   </article>
 
   <section class="portal-cards" aria-label="ポータル機能一覧">
-    <article class="border round padding feature-card">
-      <div class="feature-header">
-        <i class="primary-text" aria-hidden="true">map</i>
-        <h2 class="feature-title">町林市マップ</h2>
-      </div>
-      <p class="feature-desc">
-        町林市内のバス路線・停留所・主要施設を地図上で確認できます。共通ヘッダーからいつでもポータルへ戻れます。
-      </p>
-      <a class="button transparent small feature-link" href="/city-map/">
-        <i aria-hidden="true">arrow_forward</i>
-        <span>マップを見る</span>
-      </a>
-    </article>
-
     <article class="border round padding feature-card">
       <div class="feature-header">
         <i class="primary-text" aria-hidden="true">directions_bus_filled</i>

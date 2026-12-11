@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { DRIVER_SITE_URL } from "../core/portalUtils";
   import type { WebNavPage } from "../core/types";
   import { themeState } from "../states/themeState.svelte";
 
@@ -34,21 +35,12 @@
       </a>
       <a
         class="button transparent round small nav-link"
-        class:active-nav={activePage === "map"}
-        aria-current={activePage === "map" ? "page" : undefined}
-        href="/city-map/"
+        href={DRIVER_SITE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
       >
-        <i aria-hidden="true">map</i>
-        <span>マップ</span>
-      </a>
-      <a
-        class="button transparent round small nav-link"
-        class:active-nav={activePage === "download"}
-        aria-current={activePage === "download" ? "page" : undefined}
-        href="/download/"
-      >
-        <i aria-hidden="true">menu_book</i>
-        <span>案内・Driver</span>
+        <i aria-hidden="true">open_in_new</i>
+        <span>Machirun Driver</span>
       </a>
     </div>
 

@@ -8,8 +8,6 @@ import {
   DRIVER_SITE_URL,
   LICENSE_ID,
   escapeHtmlAttr,
-  patchMapHtml,
-  resolveSafeTrailingSlashRedirect,
 } from "../src/core/portalUtils";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
@@ -32,53 +30,6 @@ function extractHeadersBlock(content: string, routePrefix: string): string {
   return collected.join("\n");
 }
 
-describe("resolveSafeTrailingSlashRedirect", () => {
-  it("安全な末尾スラッシュなしパスへスラッシュを補完する", () => {
-    expect(resolveSafeTrailingSlashRedirect("/download")).toBe("/download/");
-    expect(resolveSafeTrailingSlashRedirect("/city-map")).toBe("/city-map/");
-    expect(resolveSafeTrailingSlashRedirect("/map")).toBe("/map/");
-    expect(resolveSafeTrailingSlashRedirect("/download?tab=guide")).toBe(
-      "/download/?tab=guide",
-    );
-  });
-
-  it("リダイレクト不要なパス（ルート・末尾スラッシュ済み・ファイル拡張子付き）は null を返す", () => {
-    expect(resolveSafeTrailingSlashRedirect(undefined)).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download/")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/assets/app.js")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/map/index.html")).toBeNull();
-  });
-
-  it("プロトコル相対 URL や外部 URL などの Open Redirect 入力を拒否する", () => {
-    expect(resolveSafeTrailingSlashRedirect("//download")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("///download")).toBeNull();
-    expect(
-      resolveSafeTrailingSlashRedirect("//evil.example/download"),
-    ).toBeNull();
-    expect(
-      resolveSafeTrailingSlashRedirect("https://evil.example/download"),
-    ).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download//nested")).toBeNull();
-  });
-
-  it("パストラバーサル・制御文字・バックスラッシュ・フラグメントを拒否する", () => {
-    expect(resolveSafeTrailingSlashRedirect("/../download")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download/..")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/%2e%2e/download")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download\\evil")).toBeNull();
-    expect(
-      resolveSafeTrailingSlashRedirect("/download\r\nLocation: https://evil"),
-    ).toBeNull();
-    expect(
-      resolveSafeTrailingSlashRedirect("/download?tab=guide\nX-Test: 1"),
-    ).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download\u0000")).toBeNull();
-    expect(resolveSafeTrailingSlashRedirect("/download#hash")).toBeNull();
-  });
-});
-
 describe("escapeHtmlAttr", () => {
   it("HTML 属性やテキストの危険な文字をすべてエスケープする", () => {
     expect(escapeHtmlAttr(`<script>"&'</script>`)).toBe(
@@ -96,32 +47,9 @@ describe("escapeHtmlAttr", () => {
   });
 });
 
-describe("patchMapHtml", () => {
-  it("フルスクリーン CSS・戻りリンク・viewport 修正を注入し、二重適用でも重複しない", () => {
-    const sample = `<!doctype html>
-<html lang="en">
-<head>
-<meta name="viewport" content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
-<title></title>
-</head>
-<body><div id="map"></div></body>
-</html>`;
-
-    const once = patchMapHtml(sample);
-    expect(once).toContain('id="machirun-portal-back"');
-    expect(once).toContain('href="/"');
-    expect(once).toContain("window.self===window.top");
-    expect(once).not.toContain("user-scalable=no");
-    expect(once).not.toContain("maximum-scale=1");
-
-    const twice = patchMapHtml(once);
-    expect(twice).toBe(once);
-  });
-});
-
 describe("ポータル定数", () => {
   it("Machirun Driver 公式サイトおよびライセンス定数が正しく定義されている", () => {
-    expect(DRIVER_SITE_URL).toBe("https://ank-red.github.io/machirun-driver/");
+    expect(DRIVER_SITE_URL).toBe("https://machirun-driver.ank.red/");
     expect(DRIVER_REPO_URL).toBe("https://github.com/Ank-red/machirun-driver");
     expect(DRIVER_RELEASES_URL).toBe(
       "https://github.com/Ank-red/machirun-driver/releases",
@@ -132,13 +60,12 @@ describe("ポータル定数", () => {
 });
 
 describe("セキュリティ設定・インフラ設定", () => {
-  it("public/_headers が全パスおよび /map/* の厳格な CSP を定義している", () => {
+  it("public/_headers が全パスへ厳格な CSP を定義している", () => {
     const headersText = readFileSync(
       resolve(REPO_ROOT, "public/_headers"),
       "utf-8",
     );
     const globalBlock = extractHeadersBlock(headersText, "/*");
-    const mapBlock = extractHeadersBlock(headersText, "/map/*");
 
     expect(globalBlock).toContain("X-Content-Type-Options: nosniff");
     expect(globalBlock).toContain(
@@ -152,14 +79,7 @@ describe("セキュリティ設定・インフラ設定", () => {
     expect(globalBlock).toContain("connect-src 'self'");
     expect(globalBlock).toContain("frame-ancestors 'self'");
     expect(globalBlock).toContain("object-src 'none'");
-
-    expect(mapBlock).toContain("Content-Security-Policy:");
-    expect(mapBlock).toContain("connect-src 'self'");
-    expect(mapBlock).toContain(
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-    );
-    expect(mapBlock).toContain("object-src 'none'");
-    expect(mapBlock).not.toContain("allorigins");
+    expect(headersText).not.toContain("/map/*");
   });
 
   it("wrangler.toml が Pages 現行記法（pages_build_output_dir）を使用している", () => {
@@ -172,16 +92,27 @@ describe("セキュリティ設定・インフラ設定", () => {
     expect(wranglerText).not.toContain("bucket =");
   });
 
-  it("すべての MPA index.html でズーム阻害の viewport 属性が存在しない", () => {
-    const htmlFiles = [
-      "src/pages/index.html",
-      "src/pages/city-map/index.html",
-      "src/pages/download/index.html",
-    ];
-    for (const relPath of htmlFiles) {
-      const content = readFileSync(resolve(REPO_ROOT, relPath), "utf-8");
-      expect(content).not.toContain("user-scalable=no");
-      expect(content).not.toContain("maximum-scale=1");
-    }
+  it("public/_redirects が旧ページを Driver 公式サイトとトップへ恒久転送する", () => {
+    const redirectsText = readFileSync(
+      resolve(REPO_ROOT, "public/_redirects"),
+      "utf-8",
+    );
+    expect(redirectsText).toContain(
+      "/download https://machirun-driver.ank.red/ 301",
+    );
+    expect(redirectsText).toContain(
+      "/download/* https://machirun-driver.ank.red/ 301",
+    );
+    expect(redirectsText).toContain("/city-map/* / 301");
+    expect(redirectsText).toContain("/map/* / 301");
+  });
+
+  it("index.html でズーム阻害の viewport 属性が存在しない", () => {
+    const content = readFileSync(
+      resolve(REPO_ROOT, "src/pages/index.html"),
+      "utf-8",
+    );
+    expect(content).not.toContain("user-scalable=no");
+    expect(content).not.toContain("maximum-scale=1");
   });
 });

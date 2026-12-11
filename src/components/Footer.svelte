@@ -18,8 +18,6 @@
     <p class="footer-copyleft">{COPYLEFT_NOTICE}</p>
 
     <nav class="footer-links" aria-label="フッターリンク">
-      <a href="/city-map/">町林市マップ</a>
-      <a href="/download/?tab=guide">ポータル使い方</a>
       <a href={DRIVER_SITE_URL} target="_blank" rel="noopener noreferrer">
         Machirun Driver 公式サイト
       </a>

@@ -1,2 +1,6 @@
 /download https://machirun-driver.ank.red/ 301
 /download/* https://machirun-driver.ank.red/ 301
+/city-map / 301
+/city-map/* / 301
+/map / 301
+/map/* / 301

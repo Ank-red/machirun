@@ -14,7 +14,7 @@
 
 ## 2. プロジェクト概要・進行教義・固有ドキュメント
 
-**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの乗客用 Web ポータル（運行位置案内・町林市マップ・運転手向け `Machirun Driver` 公式ページ誘導および `.mchrn` 仕様書・アプリ内蔵使い方ガイド、Bun + Vite + Svelte 5 + Cloudflare Pages）。
+**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの乗客用 Web ポータル（運行位置案内・運転手向け `Machirun Driver` 公式サイト誘導・アプリ内蔵使い方ガイド、Bun + Vite + Svelte 5 + Cloudflare Pages）。
 
 - エンドユーザー向け概要・使い方: [`README.md`](./README.md)
 - 開発手順・ビルド・デプロイ・リリース運用: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
@@ -33,19 +33,17 @@
 以下の 2 大不変条件および境界制約を例外なく厳守する。
 
 1. **【不変条件 1】公開マップへの未許諾生測量データの配置禁止**:
-   - 公開マップ（`public/map/` を含む全公開アセット）へ未許諾の生測量データを配置してはならない。
+   - 全公開アセット（`public/` 配下）へ未許諾の生測量データを配置してはならない。
 2. **【不変条件 2】ルートログのオンライン共有機能の完全禁止**:
    - ルートログのオンライン共有機能を一切設けてはならない（Machirun 系エコシステム全体で外部通信を行うのは `Machirun Driver` → `Machirun` バスロケ連携のみ）。
 
 - **運転手向け機能および配布責務の分離**:
   - バス運転手向け車載器・停留所エディタ・放送配信機能は別リポジトリ `machirun-driver` へ分離済みのため、本リポジトリへ持ち込まない。
-  - `Machirun Driver` 公式ダウンロードページの配布責務は `machirun-driver` リポジトリ（`https://ank-red.github.io/machirun-driver/`）へ移管済みであり、本リポジトリは公式ページへの安全なリンク誘導（および `.mchrn` 仕様書の案内）のみを担当する。
-- **`public/map/` の保護**:
-  - QGIS2Web 出力の静的マップ資産（`public/map/`）は直接編集しない。表示調整は `vite.config.ts` のプラグイン注入で行い、フォーマット対象からも `bunfig.toml` で除外を維持する。
+  - `Machirun Driver` 公式ダウンロードページの配布責務は `machirun-driver` リポジトリ（`https://machirun-driver.ank.red/`）へ移管済みであり、本リポジトリは公式サイトへの安全なリンク誘導のみを担当する。旧 `/download/` は `public/_redirects` で公式サイトへ恒久転送する。
 - **Bun ランタイム固定（`bun --bun`）**:
   - Node.js 同居環境での設定読込エラーを防ぐため、フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
 - **セキュリティヘッダと自動デプロイへの配慮**:
-  - `public/_headers` の CSP 等セキュリティヘッダ（特に `/map/*` の外部通信遮断方針）を不用意に緩和しない。
+  - `public/_headers` の CSP 等セキュリティヘッダ（`connect-src 'self'` による外部通信遮断方針）を不用意に緩和しない。
   - `prime` ブランチへのマージで `.github/workflows/deploy.yml` により Cloudflare Pages へ自動公開されるため、全検証ゲート未通過の変更を統合しない。
 
 ## 4. 検証ゲート（完了報告前に必須実行）

@@ -73,7 +73,7 @@ bun run release:pre -- --no-push
 Cloudflare Pages 配信時のセキュリティヘッダは `public/_headers` で一元管理します。
 
 - 全ルート共通の Content-Security-Policy（CSP）、クリックジャッキング対策、Referrer-Policy、`X-Content-Type-Options: nosniff` 等を適用します。
-- 特に `/map/*` 配下（QGIS2Web 出力資産）には `connect-src 'self'` を含む厳格な CSP を適用し、静的マップ内のテンプレートコードによる意図しない外部通信をブラウザレベルで遮断します。
+- 旧 URL（`/download/`・`/city-map/`・`/map/`）の転送先は `public/_redirects` で管理します。
 - 公開マップには未許諾の生測量データを配置せず、またルートログのオンライン共有機能は一切設けません（Machirun 系で外部通信を行うのは `Machirun Driver` → `Machirun` バスロケ連携のみ）。
 
 ---
@@ -83,8 +83,8 @@ Cloudflare Pages 配信時のセキュリティヘッダは `public/_headers` �
 PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで通過することを確認します：
 
 1. **静的チェック**: `bun run check:ci`（`check:svelte` ＋ `bun check --no-script` ＋ `bun fmt --check`）
-2. **ユニットテスト**: `bun test`（`tests/` 配下のドメインロジック・URL 検証・プラグイン挙動等を検証）
-3. **本番ビルド**: `bun run build`（`dist/` 生成および `/map/` 注入確認）
+2. **ユニットテスト**: `bun test`（`tests/` 配下のポータル定数・セキュリティヘッダ・転送設定等を検証）
+3. **本番ビルド**: `bun run build`（`dist/` 生成確認）
 4. **ブラウザ実測（UI 変更時必須）**:
    - `bun run dev` または `bun run preview` でサーバーを起動する。
    - `chrome-devtools` MCP を用いて PC（1280px）およびモバイル（390px）双方の表示崩れ・横溢れ・テーマ切替（ライト／ダーク）・ナビゲーション遷移・コンソールエラーゼロを実測確認する。
