@@ -41,7 +41,7 @@ bun run check:svelte
 # ユニットテスト実行
 bun test
 
-# 自社タグ依存追従 ＋ パッケージ更新 (@ankred/toolkit-dev)
+# 自社リポジトリ参照先追従 ＋ パッケージ更新 (@ankred/toolkit-dev)
 bun run update
 
 # 更新履歴 README/CHANGELOG.md 生成

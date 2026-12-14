@@ -1,14 +1,14 @@
 import "beercss";
 import "material-dynamic-colors";
-import "../main.scss";
+import "./app.css";
 import { mount } from "svelte";
-import { themeState } from "../states/themeState.svelte";
-import PassengerApp from "./Passenger.svelte";
+import App from "./App.svelte";
+import { themeState } from "./states/themeState.svelte.ts";
 
 await themeState.initialize();
 
 /** 乗客向け案内アプリケーションのマウントインスタンス */
-const app = mount(PassengerApp, {
+const app = mount(App, {
   target: document.getElementById("app")!,
 });
 

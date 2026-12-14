@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { DRIVER_SITE_URL } from "../core/portalUtils";
-  import { themeState } from "../states/themeState.svelte";
+  import { DRIVER_SITE_URL } from "../core/portalMeta.ts";
+  import { themeState } from "../states/themeState.svelte.ts";
 
   let { title = "Machirun" }: { title?: string } = $props();
 </script>

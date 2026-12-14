@@ -8,7 +8,7 @@ import {
   DRIVER_SITE_URL,
   LICENSE_ID,
   escapeHtmlAttr,
-} from "../src/core/portalUtils";
+} from "../src/core/portalMeta.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 

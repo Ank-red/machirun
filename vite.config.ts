@@ -3,7 +3,7 @@ import { createAppDefines, extractAppMeta } from "@ankred/toolkit-dev/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 import packageJson from "./package.json" with { type: "json" };
-import { escapeHtmlAttr } from "./src/core/portalUtils.ts";
+import { escapeHtmlAttr } from "./src/core/portalMeta.ts";
 
 export default defineConfig(() => {
   const appMeta: Record<string, string> = {

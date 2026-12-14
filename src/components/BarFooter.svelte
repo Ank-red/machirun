@@ -3,7 +3,7 @@
     COPYLEFT_NOTICE,
     DRIVER_SITE_URL,
     LICENSE_ID,
-  } from "../core/portalUtils";
+  } from "../core/portalMeta.ts";
 </script>
 
 <!-- 共通フッター -->

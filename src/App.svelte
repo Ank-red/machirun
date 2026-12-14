@@ -1,10 +1,10 @@
 <script lang="ts">
-  import Footer from "../components/Footer.svelte";
-  import Header from "../components/Header.svelte";
-  import { DRIVER_SITE_URL } from "../core/portalUtils";
+  import BarFooter from "./components/BarFooter.svelte";
+  import BarHeader from "./components/BarHeader.svelte";
+  import { DRIVER_SITE_URL } from "./core/portalMeta.ts";
 </script>
 
-<Header title="Machirun" />
+<BarHeader title="Machirun" />
 
 <!-- 乗客向け運行位置案内・ポータルトップ -->
 <main class="responsive">
@@ -43,4 +43,4 @@
   {/if}
 </main>
 
-<Footer />
+<BarFooter />
