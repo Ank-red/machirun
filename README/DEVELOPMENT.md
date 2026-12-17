@@ -32,9 +32,6 @@ bun run preview
 # 型・Svelte・フォーマットチェック（自動整形含む）
 bun run check
 
-# CI 用チェック（書き込みなし）
-bun run check
-
 # Svelte 単体チェック (bun --bun svelte-check)
 bun run check:svelte
 
@@ -83,7 +80,7 @@ Cloudflare Pages 配信時のセキュリティヘッダは `public/_headers` �
 
 PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで通過することを確認します：
 
-1. **静的チェック**: `bun run check`（`check:svelte` ＋ `bun check --no-script` ＋ `bun fmt --check`）
+1. **静的チェック**: `bun run check`（`check:svelte` ＋ `bun check --no-script` ＋ `bun fmt`）
 2. **ユニットテスト**: `bun test`（`tests/` 配下のポータル定数・セキュリティヘッダ・転送設定等を検証）
 3. **本番ビルド**: `bun run build`（`dist/` 生成確認）
 4. **ブラウザ実測（UI 変更時必須）**:
