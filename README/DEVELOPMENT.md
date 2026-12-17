@@ -33,7 +33,7 @@ bun run preview
 bun run check
 
 # CI 用チェック（書き込みなし）
-bun run check:ci
+bun run check
 
 # Svelte 単体チェック (bun --bun svelte-check)
 bun run check:svelte
@@ -83,7 +83,7 @@ Cloudflare Pages 配信時のセキュリティヘッダは `public/_headers` �
 
 PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで通過することを確認します：
 
-1. **静的チェック**: `bun run check:ci`（`check:svelte` ＋ `bun check --no-script` ＋ `bun fmt --check`）
+1. **静的チェック**: `bun run check`（`check:svelte` ＋ `bun check --no-script` ＋ `bun fmt --check`）
 2. **ユニットテスト**: `bun test`（`tests/` 配下のポータル定数・セキュリティヘッダ・転送設定等を検証）
 3. **本番ビルド**: `bun run build`（`dist/` 生成確認）
 4. **ブラウザ実測（UI 変更時必須）**:
@@ -99,7 +99,7 @@ PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで�
 
 - `prime` ブランチへの直接コミット／直接 push は禁止です。
 - 目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
-- PR 作成および `prime` への push 時に `.github/workflows/ci.yml`（`permissions: contents: read`）が自動実行され、`bun install --frozen-lockfile` → `bun run check:ci` → `bun test` → `bun run build` を検証します。
+- PR 作成および `prime` への push 時に `.github/workflows/ci.yml`（`permissions: contents: read`）が自動実行され、`bun install --frozen-lockfile` → `bun run check` → `bun test` → `bun run build` を検証します。
 
 ### 自動プレリリース（`.github/workflows/release.yml`）
 

@@ -36,7 +36,7 @@
 - **旧ページの扱い**:
   - 廃止済みの町林市マップ（`/map/`・`/city-map/`）はトップへ、旧配布ページ（`/download/`）は `Machirun Driver` 公式サイトへ `public/_redirects` で恒久転送する。
 - **Bun ランタイム固定と検証ゲート**:
-  - Vite / `svelte-check` は `bun --bun` 経由で実行する。変更時は `bun run check:ci`・`bun test`・`bun run build`、および UI 変更時の `chrome-devtools` MCP 実測（PC 1280px / モバイル 390px・テーマ切替・コンソールエラーゼロ）を必須ゲートとする。
+  - Vite / `svelte-check` は `bun --bun` 経由で実行する。変更時は `bun run check`・`bun test`・`bun run build`、および UI 変更時の `chrome-devtools` MCP 実測（PC 1280px / モバイル 390px・テーマ切替・コンソールエラーゼロ）を必須ゲートとする。
 - **Cloudflare Pages 出力と CSP セキュリティヘッダ**:
   - `wrangler.toml`（`pages_build_output_dir = "./dist"`）および `.github/workflows/deploy.yml` の公開対象ディレクトリは `dist/` とし、`public/_headers` で CSP を含むセキュリティヘッダを維持する。
 - **エンドユーザー向けドキュメント分離**:
