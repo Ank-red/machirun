@@ -1,4 +1,5 @@
 <script lang="ts">
+  /** ナビゲーション・公式サイト誘導・テーマ切替を提供する共通ヘッダー */
   import { DRIVER_SITE_URL } from "../core/portalMeta.ts";
   import { themeState } from "../states/themeState.svelte.ts";
 

@@ -1,3 +1,4 @@
+/** テーマ初期化と Svelte ルートアプリのマウントを行う起動エントリー */
 import "beercss";
 import "material-dynamic-colors";
 import "./app.css";

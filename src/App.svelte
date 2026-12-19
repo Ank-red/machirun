@@ -1,4 +1,5 @@
 <script lang="ts">
+  /** 乗客向け町林市バス運行位置案内ポータルのルート画面 */
   import BarFooter from "./components/BarFooter.svelte";
   import BarHeader from "./components/BarHeader.svelte";
   import { DRIVER_SITE_URL } from "./core/portalMeta.ts";

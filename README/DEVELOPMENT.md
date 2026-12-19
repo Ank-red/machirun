@@ -38,27 +38,24 @@ bun run check:svelte
 # ユニットテスト実行
 bun test
 
-# 自社リポジトリ参照先追従 ＋ パッケージ更新 (@ankred/toolkit-dev)
-bun run update
-
 # 更新履歴 README/CHANGELOG.md 生成
 bun run changelog
 
-# PR 同梱プレリリースバージョン更新（push なし）
-bun run release:pre -- --no-push
+# バージョン更新・リリース処理（司令／人間が実施、実体は ank-release）
+bun run release
 ```
 
 ---
 
 ## 3. Cloudflare Pages デプロイ構成
 
-- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、GitHub Actions（`.github/workflows/deploy.yml`）から検証ゲート通過後に `wrangler pages deploy` で公開します。
+- **Direct Upload 方式**: Cloudflare 側の Git 自動ビルドは使用せず、単一の GitHub Actions ワークフロー（`.github/workflows/ci.yml`）の検証・リリース通過後に `wrangler pages deploy` で公開します。
 - **配備先の切り分け**:
-  - `prime` への push: Preview 環境（`--branch=preview`）へ配備します。
+  - `prime` への push・プレリリースタグ: Preview 環境（`--branch=preview`）へ配備します。
   - 安定版タグ（`vX.Y.Z`）の push: 本番環境（`--branch=prime`、`machirun.ank.red`）へ配備します。`-pre` 付きのプレリリースタグは本番へ配備しません。
-  - 手動実行（`workflow_dispatch`）: `preview` / `production` を選んで配備できます。
+  - 手動実行（`workflow_dispatch`）: `prerelease`（`auto` / `true` / `false`）および `deploy_target`（`auto` / `preview` / `production`）を指定して配備できます。
 - **`wrangler.toml`**: 出力ディレクトリとして `pages_build_output_dir = "./dist"` を定義します。
-- **同時実行制御**: `.github/workflows/deploy.yml` に `concurrency`（`deploy-machirun-${{ github.ref }}`, `cancel-in-progress: false`）を設定し、連続マージ時のデプロイ競合を防止します。
+- **同時実行制御**: `.github/workflows/ci.yml` に `concurrency`（`ci-release-deploy-${{ github.ref }}`, `cancel-in-progress: ${{ github.event_name == 'pull_request' }}`）を設定し、連続マージ時のデプロイ競合を防止します。
 - **必要な GitHub Secrets**:
   - `CLOUDFLARE_API_TOKEN`
   - `CLOUDFLARE_ACCOUNT_ID`
@@ -90,26 +87,28 @@ PR 作成・変更完了前に、以下すべてがエラー・警告ゼロで�
 
 ---
 
-## 6. PR 運用・自動プレリリース手順
+## 6. PR 運用・CI／リリース手順
 
-### 1 変更 1 ブランチ 1 PR
+### `develop` → `prime` 統合運用
 
 - `prime` ブランチへの直接コミット／直接 push は禁止です。
-- 目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）を切り、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
-- PR 作成および `prime` への push 時に `.github/workflows/ci.yml`（`permissions: contents: read`）が自動実行され、`bun install --frozen-lockfile` → `bun run check` → `bun test` → `bun run build` を検証します。
+- 日常の開発・修正は `develop` ブランチ（作業ブランチからのローカルマージ含む）へ集約し、必要に応じて `.worktrees/<branch>`（`.gitignore` 対象）で物理分離して開発します。
+- 全検証ゲート通過後に `origin/develop` へ push し、司令の指示で `develop` → `prime` の Pull Request を発行します（最終承認・マージは司令が実施）。
+- PR 作成および `prime` への push・タグ push 時に単一の `.github/workflows/ci.yml` が自動実行され、`verify` ジョブ（`bun install --frozen-lockfile` → `bun run check` → `bun test` → `bun run build`）を検証します。
 
-### 自動プレリリース（`.github/workflows/release.yml`）
+### リリース・自動配備（`.github/workflows/ci.yml`）
 
-1. 作業ブランチ上で `bun run release:pre -- --no-push` を実行し、`package.json` のバージョン（`X.Y.Z-pre.N`）と `README/CHANGELOG.md` の更新コミットを PR に同梱します。
-2. PR が `prime` ブランチへマージされると、`.github/workflows/release.yml` が `package.json` の `*-pre.*` バージョンと未作成タグを自動検知します。
-3. 検証ゲート通過後、ワークフローが注釈付きタグ `v<version>` を自動作成・push し、`ank-release-notes` で生成したリリースノート付きで GitHub Pre-release を自動公開します。
-4. 手動実行（`workflow_dispatch`）時は `prerelease` 入力（`auto` / `true` / `false`、既定 `auto`）により、誤ってプレリリースを安定版へ昇格させる事故を防止しています。
+1. バージョンバンプ・リリース処理は司令（人間）が `"release": "ank-release"`（`bun run release`）で実施します。
+2. `prime` へのマージ・`v*` タグ push 時は、`verify` 通過後に `release` ジョブが `bunx @ankred/toolkit-dev ci-release --prerelease "$INPUT_PRERELEASE" --deploy-target "$INPUT_DEPLOY_TARGET"` を実行し、必要に応じて注釈付きタグ作成・GitHub Release 公開を行います。
+3. 続けて `deploy` ジョブが `deploy_target` に応じて Cloudflare Pages（`preview` / `production`）へ自動配備します。
+4. 手動実行（`workflow_dispatch`）時は `prerelease` 入力（`auto` / `true` / `false`、既定 `auto`）および `deploy_target` 入力（`auto` / `preview` / `production`、既定 `auto`）により、誤ってプレリリースを安定版へ昇格させる事故を防止しています。
 
 ---
 
 ## 7. 関連ドキュメント
 
 - [エンドユーザー向け README](../README.md)
+- [構成仕様書](./ARCHITECTURE.md)
 - [固有コーディング規約](./CODING_STANDARDS.md)
 - [更新履歴](./CHANGELOG.md)
 - [エージェント運用規約](../AGENTS.md)

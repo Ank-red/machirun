@@ -1,4 +1,5 @@
 <script lang="ts">
+  /** バージョン・ライセンス・公式リンクを表示する共通フッター */
   import {
     COPYLEFT_NOTICE,
     DRIVER_SITE_URL,
