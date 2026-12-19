@@ -1,4 +1,5 @@
-import type { ThemeMode } from "../core/types";
+/** ダーク／ライトテーマ状態管理とブランドカラー適用を行う Rune ストア */
+import type { ThemeMode } from "../core/types.ts";
 
 /** テーマ設定の localStorage 保存キー */
 const THEME_STORAGE_KEY = "machirun-theme-mode";

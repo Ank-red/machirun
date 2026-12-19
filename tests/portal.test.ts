@@ -1,3 +1,4 @@
+/** ポータル定数・セキュリティヘッダ・転送設定・HTML エスケープの単体テスト */
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

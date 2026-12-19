@@ -1,3 +1,5 @@
+/** ポータル共通の外部リンク・ライセンス定数および HTML エスケープ関数 */
+
 /** Machirun Driver 公式ダウンロード・使い方サイト URL */
 export const DRIVER_SITE_URL = "https://machirun-driver.ank.red/";
 
