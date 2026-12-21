@@ -16,6 +16,7 @@ import {
   NAVIGATOR_WEB_URL,
   escapeHtmlAttr,
 } from "../src/core/portalMeta.ts";
+import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 const TEXT_EXTENSIONS = new Set([
@@ -230,5 +231,62 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     const content = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
     expect(content).not.toContain("user-scalable=no");
     expect(content).not.toContain("maximum-scale=1");
+  });
+});
+
+describe("sanitizeBeerCssFonts", () => {
+  it("バージョン番号や書式差異に依存せず外部 CDN 候補と未使用フォント定義を除去し Outlined を維持する", () => {
+    const sampleCss = [
+      `@font-face {`,
+      `  font-family: "Material Symbols Outlined";`,
+      `  font-style: normal;`,
+      `  src: url(material-symbols-outlined.woff2) format("woff2"), url('https://cdn.jsdelivr.net/npm/beercss@5.9.9/dist/cdn/material-symbols-outlined.woff2') format('woff2');`,
+      `}`,
+      `@font-face{font-family:Material Symbols Rounded;src:url(material-symbols-rounded.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@6.0.0/dist/cdn/material-symbols-rounded.woff2) format("woff2")}`,
+      `@font-face{font-family:Material Symbols Sharp;src:url(material-symbols-sharp.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-sharp.woff2) format("woff2")}`,
+      `@font-face{font-family:Material Symbols Subset;src:url(material-symbols-subset.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2")}`,
+      `:root{--font-icon:"Material Symbols Outlined"}`,
+    ].join("\n");
+
+    const sanitized = sanitizeBeerCssFonts(sampleCss);
+    expect(sanitized).not.toContain("cdn.jsdelivr.net");
+    expect(sanitized).not.toContain("Material Symbols Rounded");
+    expect(sanitized).not.toContain("Material Symbols Sharp");
+    expect(sanitized).not.toContain("Material Symbols Subset");
+    expect(sanitized).toContain('"Material Symbols Outlined"');
+    expect(sanitized).toContain(
+      'src: url(material-symbols-outlined.woff2) format("woff2");',
+    );
+    expect(sanitized).toContain(
+      ':root{--font-icon:"Material Symbols Outlined"}',
+    );
+  });
+
+  it("実際の BeerCSS 配布 CSS（minified / 非 minified）で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
+    for (const fileName of ["beer.min.css", "beer.css"]) {
+      const css = readFileSync(
+        resolve(REPO_ROOT, "node_modules/beercss/dist/cdn", fileName),
+        "utf-8",
+      );
+      const sanitized = sanitizeBeerCssFonts(css);
+      const openBraces = (sanitized.match(/\{/g) ?? []).length;
+      const closeBraces = (sanitized.match(/\}/g) ?? []).length;
+
+      expect(sanitized).not.toContain("cdn.jsdelivr.net");
+      expect(sanitized).not.toContain("Material Symbols Rounded");
+      expect(sanitized).not.toContain("Material Symbols Sharp");
+      expect(sanitized).not.toContain("Material Symbols Subset");
+      expect(sanitized).toContain("Material Symbols Outlined");
+      expect(sanitized).toContain(
+        'url(material-symbols-outlined.woff2) format("woff2")',
+      );
+      expect(sanitized).toContain(
+        '--font-icon:"Material Symbols Outlined"'.replace(
+          ":",
+          fileName === "beer.css" ? ": " : ":",
+        ),
+      );
+      expect(openBraces).toBe(closeBraces);
+    }
   });
 });
