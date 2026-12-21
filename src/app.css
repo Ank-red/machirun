@@ -3,8 +3,9 @@
   color-scheme: light dark;
 
   --font:
-    "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-    "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    "Noto Sans JP Variable", "Noto Sans JP", "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui,
+    -apple-system, sans-serif;
 }
 
 /* フッターを常に画面下端へ置く */
