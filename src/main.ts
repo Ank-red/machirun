@@ -1,4 +1,5 @@
 /** テーマ初期化と Svelte ルートアプリのマウントを行う起動エントリー */
+import "@fontsource-variable/noto-sans-jp";
 import "beercss";
 import "material-dynamic-colors";
 import "./app.css";

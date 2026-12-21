@@ -1,5 +1,16 @@
 # 更新履歴
 
+## [1.4.1-pre.2] - 2026-12-21
+
+### 🛠️ 変更・改善
+
+- 画面の標準フォントを Noto Sans JP に統一 ([`a9b3639`](https://github.com/Ank-red/machirun/commit/a9b3639))
+- 町林市向けアプリの総合ポータル画面へ刷新 ([`a650efd`](https://github.com/Ank-red/machirun/commit/a650efd))
+
+### 🐛 修正
+
+- 不要な外部フォントの読み込み通信エラーが発生する不具合を修正 ([`a79bb9e`](https://github.com/Ank-red/machirun/commit/a79bb9e))
+
 ## [1.4.1-pre.1] - 2026-12-21
 
 ### 🛠️ 変更・改善

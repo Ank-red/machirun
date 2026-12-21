@@ -1,17 +1,38 @@
-/** ポータル定数・セキュリティヘッダ・転送設定・HTML エスケープの単体テスト */
+/** ポータル定数・公開境界・セキュリティヘッダ・転送設定・HTML エスケープの単体テスト */
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { extname, resolve } from "node:path";
 import {
   COPYLEFT_NOTICE,
   DRIVER_RELEASES_URL,
   DRIVER_REPO_URL,
   DRIVER_SITE_URL,
+  EXPLORER_REPO_URL,
+  EXPLORER_SITE_URL,
   LICENSE_ID,
+  MACHIRUN_PORTAL_APPS,
+  NAVIGATOR_DOWNLOAD_URL,
+  NAVIGATOR_REPO_URL,
+  NAVIGATOR_WEB_URL,
   escapeHtmlAttr,
 } from "../src/core/portalMeta.ts";
+import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
+const TEXT_EXTENSIONS = new Set([
+  ".ts",
+  ".svelte",
+  ".css",
+  ".html",
+  ".md",
+  ".txt",
+  ".json",
+  ".svg",
+]);
+const EXCLUDED_NAME_PATTERN = new RegExp(
+  Buffer.from("YmVsdWdh", "base64").toString("utf-8"),
+  "i",
+);
 
 /** `_headers` ファイルから指定パスのブロック本文を抽出する */
 function extractHeadersBlock(content: string, routePrefix: string): string {
@@ -31,6 +52,32 @@ function extractHeadersBlock(content: string, routePrefix: string): string {
   return collected.join("\n");
 }
 
+/** 指定ディレクトリ配下の検証対象テキストファイルを再帰的に収集する */
+function collectTextFiles(dirPath: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dirPath, { withFileTypes: true })) {
+    const fullPath = resolve(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectTextFiles(fullPath));
+      continue;
+    }
+    if (
+      TEXT_EXTENSIONS.has(extname(entry.name)) ||
+      entry.name === "_headers" ||
+      entry.name === "_redirects"
+    ) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+/** URL 文字列が完全修飾 HTTPS であることを検証する */
+function expectHttpsUrl(url: string): void {
+  expect(url.startsWith("https://")).toBe(true);
+  expect(new URL(url).protocol).toBe("https:");
+}
+
 describe("escapeHtmlAttr", () => {
   it("HTML 属性やテキストの危険な文字をすべてエスケープする", () => {
     expect(escapeHtmlAttr(`<script>"&'</script>`)).toBe(
@@ -48,19 +95,91 @@ describe("escapeHtmlAttr", () => {
   });
 });
 
-describe("ポータル定数", () => {
-  it("Machirun Driver 公式サイトおよびライセンス定数が正しく定義されている", () => {
+describe("ポータル定数と公開アプリラインナップ", () => {
+  it("各公開アプリの公式 URL およびライセンス定数が正しく定義されている", () => {
+    expect(NAVIGATOR_WEB_URL).toBe("https://machirun-navigator.ank.red/");
+    expect(NAVIGATOR_DOWNLOAD_URL).toBe(
+      "https://machirun-navigator.ank.red/download/",
+    );
+    expect(NAVIGATOR_REPO_URL).toBe(
+      "https://github.com/Ank-red/machirun-navigator",
+    );
     expect(DRIVER_SITE_URL).toBe("https://machirun-driver.ank.red/");
     expect(DRIVER_REPO_URL).toBe("https://github.com/Ank-red/machirun-driver");
     expect(DRIVER_RELEASES_URL).toBe(
       "https://github.com/Ank-red/machirun-driver/releases",
     );
+    expect(EXPLORER_SITE_URL).toBe("https://machirun-explorer.ank.red/");
+    expect(EXPLORER_REPO_URL).toBe(
+      "https://github.com/Ank-red/machirun-explorer",
+    );
     expect(LICENSE_ID).toBe("GPL-3.0-only");
     expect(COPYLEFT_NOTICE).toBe("Copyleft 🄯 ANKRED All Rights Reversed.");
   });
+
+  it("MACHIRUN_PORTAL_APPS が 3 アプリの必須項目を正しい順序と HTTPS URL で保持する", () => {
+    expect(MACHIRUN_PORTAL_APPS.map((app) => app.id)).toEqual([
+      "navigator",
+      "driver",
+      "explorer",
+    ]);
+
+    for (const app of MACHIRUN_PORTAL_APPS) {
+      expect(app.name.length).toBeGreaterThan(0);
+      expect(app.icon.length).toBeGreaterThan(0);
+      expect(app.badge.length).toBeGreaterThan(0);
+      expect(app.description.length).toBeGreaterThan(0);
+      expect(app.primaryLink.label.length).toBeGreaterThan(0);
+      expect(app.primaryLink.icon.length).toBeGreaterThan(0);
+      expect(app.secondaryLink.label.length).toBeGreaterThan(0);
+      expect(app.secondaryLink.icon.length).toBeGreaterThan(0);
+      expectHttpsUrl(app.siteUrl);
+      expectHttpsUrl(app.repoUrl);
+      expectHttpsUrl(app.primaryLink.href);
+      expectHttpsUrl(app.secondaryLink.href);
+    }
+
+    const [navigator, driver, explorer] = MACHIRUN_PORTAL_APPS;
+    expect(navigator?.primaryLink.href).toBe(NAVIGATOR_WEB_URL);
+    expect(navigator?.secondaryLink.href).toBe(NAVIGATOR_DOWNLOAD_URL);
+    expect(driver?.primaryLink.href).toBe(DRIVER_SITE_URL);
+    expect(driver?.secondaryLink.href).toBe(DRIVER_REPO_URL);
+    expect(explorer?.primaryLink.href).toBe(EXPLORER_SITE_URL);
+    expect(explorer?.secondaryLink.href).toBe(EXPLORER_REPO_URL);
+  });
+
+  it("すべての公開 URL 定数が HTTPS を使用する", () => {
+    const urls = [
+      NAVIGATOR_WEB_URL,
+      NAVIGATOR_DOWNLOAD_URL,
+      NAVIGATOR_REPO_URL,
+      DRIVER_SITE_URL,
+      DRIVER_REPO_URL,
+      DRIVER_RELEASES_URL,
+      EXPLORER_SITE_URL,
+      EXPLORER_REPO_URL,
+    ];
+    for (const url of urls) {
+      expectHttpsUrl(url);
+    }
+  });
 });
 
-describe("セキュリティ設定・インフラ設定", () => {
+describe("公開境界・セキュリティ設定・インフラ設定", () => {
+  it("公開ソース・設定・ドキュメントに非公開プロジェクト名称が混入していない", () => {
+    const targets = [
+      resolve(REPO_ROOT, "index.html"),
+      resolve(REPO_ROOT, "README.md"),
+      ...collectTextFiles(resolve(REPO_ROOT, "src")),
+      ...collectTextFiles(resolve(REPO_ROOT, "public")),
+    ];
+
+    for (const filePath of targets) {
+      const content = readFileSync(filePath, "utf-8");
+      expect(EXCLUDED_NAME_PATTERN.test(content)).toBe(false);
+    }
+  });
+
   it("public/_headers が全パスへ厳格な CSP を定義している", () => {
     const headersText = readFileSync(
       resolve(REPO_ROOT, "public/_headers"),
@@ -112,5 +231,62 @@ describe("セキュリティ設定・インフラ設定", () => {
     const content = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
     expect(content).not.toContain("user-scalable=no");
     expect(content).not.toContain("maximum-scale=1");
+  });
+});
+
+describe("sanitizeBeerCssFonts", () => {
+  it("バージョン番号や書式差異に依存せず外部 CDN 候補と未使用フォント定義を除去し Outlined を維持する", () => {
+    const sampleCss = [
+      `@font-face {`,
+      `  font-family: "Material Symbols Outlined";`,
+      `  font-style: normal;`,
+      `  src: url(material-symbols-outlined.woff2) format("woff2"), url('https://cdn.jsdelivr.net/npm/beercss@5.9.9/dist/cdn/material-symbols-outlined.woff2') format('woff2');`,
+      `}`,
+      `@font-face{font-family:Material Symbols Rounded;src:url(material-symbols-rounded.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@6.0.0/dist/cdn/material-symbols-rounded.woff2) format("woff2")}`,
+      `@font-face{font-family:Material Symbols Sharp;src:url(material-symbols-sharp.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-sharp.woff2) format("woff2")}`,
+      `@font-face{font-family:Material Symbols Subset;src:url(material-symbols-subset.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2")}`,
+      `:root{--font-icon:"Material Symbols Outlined"}`,
+    ].join("\n");
+
+    const sanitized = sanitizeBeerCssFonts(sampleCss);
+    expect(sanitized).not.toContain("cdn.jsdelivr.net");
+    expect(sanitized).not.toContain("Material Symbols Rounded");
+    expect(sanitized).not.toContain("Material Symbols Sharp");
+    expect(sanitized).not.toContain("Material Symbols Subset");
+    expect(sanitized).toContain('"Material Symbols Outlined"');
+    expect(sanitized).toContain(
+      'src: url(material-symbols-outlined.woff2) format("woff2");',
+    );
+    expect(sanitized).toContain(
+      ':root{--font-icon:"Material Symbols Outlined"}',
+    );
+  });
+
+  it("実際の BeerCSS 配布 CSS（minified / 非 minified）で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
+    for (const fileName of ["beer.min.css", "beer.css"]) {
+      const css = readFileSync(
+        resolve(REPO_ROOT, "node_modules/beercss/dist/cdn", fileName),
+        "utf-8",
+      );
+      const sanitized = sanitizeBeerCssFonts(css);
+      const openBraces = (sanitized.match(/\{/g) ?? []).length;
+      const closeBraces = (sanitized.match(/\}/g) ?? []).length;
+
+      expect(sanitized).not.toContain("cdn.jsdelivr.net");
+      expect(sanitized).not.toContain("Material Symbols Rounded");
+      expect(sanitized).not.toContain("Material Symbols Sharp");
+      expect(sanitized).not.toContain("Material Symbols Subset");
+      expect(sanitized).toContain("Material Symbols Outlined");
+      expect(sanitized).toContain(
+        'url(material-symbols-outlined.woff2) format("woff2")',
+      );
+      expect(sanitized).toContain(
+        '--font-icon:"Material Symbols Outlined"'.replace(
+          ":",
+          fileName === "beer.css" ? ": " : ":",
+        ),
+      );
+      expect(openBraces).toBe(closeBraces);
+    }
   });
 });

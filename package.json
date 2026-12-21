@@ -2,7 +2,7 @@
   "name": "machirun",
   "appTitle": "Machirun",
   "private": true,
-  "version": "1.4.1-pre.1",
+  "version": "1.4.1-pre.2",
   "type": "module",
   "description": "VRChatワールド「町林市 - ドライブ＆フライト」乗客向けバス運行位置案内ポータル",
   "author": {
@@ -38,6 +38,7 @@
     }
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-jp": "^5.3.2",
     "beercss": "^5.0.3",
     "material-dynamic-colors": "^1.2.0"
   },

@@ -3,8 +3,9 @@
   color-scheme: light dark;
 
   --font:
-    "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
-    "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    "Noto Sans JP Variable", "Noto Sans JP", "Hiragino Sans",
+    "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", system-ui,
+    -apple-system, sans-serif;
 }
 
 /* フッターを常に画面下端へ置く */
@@ -16,6 +17,83 @@
 
 #app > footer {
   margin-top: auto;
+}
+
+/* 固定ヘッダー下でアンカー遷移先が見切れないよう余白を確保する */
+#apps {
+  scroll-margin-top: 5rem;
+}
+
+/* Flex / Grid 子要素の文字折り返し・省略を正しく機能させる */
+.portal-min-w0 {
+  min-width: 0;
+}
+
+/* ポータル各セクション間の余白 */
+.portal-section {
+  margin-top: 1.5rem;
+}
+
+.portal-section-title {
+  margin: 0 0 0.75rem;
+}
+
+/* ヒーローセクション内のボタン配置 */
+.portal-hero-actions {
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* ラインナップカードの縦揃えとアクションボタンの下端固定 */
+.portal-app-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-top: 0;
+}
+
+.portal-app-badge {
+  margin-top: 0.75rem;
+}
+
+.portal-app-description {
+  margin: 0.75rem 0 1.25rem;
+}
+
+.portal-app-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.portal-app-actions > a.button {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+}
+
+/* バスロケ予告カードの本文余白 */
+.portal-busloc-text {
+  margin-top: 0.5rem;
+}
+
+/* フッターリンクの整列と折り返し */
+.portal-footer-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.portal-footer-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1rem;
 }
 
 /* ビルド時サニタイズ済み README の見出しを本文の大きさに合わせる */
