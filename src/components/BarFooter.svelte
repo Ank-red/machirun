@@ -1,9 +1,9 @@
 <script lang="ts">
-  /** バージョン・ライセンス・公式リンクを表示する共通フッター */
+  /** バージョン・ライセンス・各公開アプリとリポジトリへのリンクを表示する共通フッター */
   import {
     COPYLEFT_NOTICE,
-    DRIVER_SITE_URL,
     LICENSE_ID,
+    MACHIRUN_PORTAL_APPS,
   } from "../core/portalMeta.ts";
 </script>
 
@@ -14,22 +14,40 @@
     / License: <code>{LICENSE_ID}</code>
   </p>
   <p class="small-text">{COPYLEFT_NOTICE}</p>
-  <nav class="center-align wrap" aria-label="フッターリンク">
-    <a
-      class="link small-text"
-      href={DRIVER_SITE_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      Machirun Driver 公式サイト
-    </a>
-    <a
-      class="link small-text"
-      href={__APP_REPOSITORY_URL__}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      GitHub リポジトリ
-    </a>
+  <nav class="portal-footer-nav" aria-label="フッターリンク">
+    <div class="portal-footer-group">
+      <span class="small-text"><strong>公式サイト:</strong></span>
+      {#each MACHIRUN_PORTAL_APPS as app (app.id)}
+        <a
+          class="link small-text"
+          href={app.siteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {app.name}
+        </a>
+      {/each}
+    </div>
+    <div class="portal-footer-group">
+      <span class="small-text"><strong>GitHub:</strong></span>
+      {#each MACHIRUN_PORTAL_APPS as app (app.id)}
+        <a
+          class="link small-text"
+          href={app.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {app.name}
+        </a>
+      {/each}
+      <a
+        class="link small-text"
+        href={__APP_REPOSITORY_URL__}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Machirun（ポータル）
+      </a>
+    </div>
   </nav>
 </footer>

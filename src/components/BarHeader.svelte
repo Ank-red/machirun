@@ -1,27 +1,27 @@
 <script lang="ts">
-  /** ナビゲーション・公式サイト誘導・テーマ切替を提供する共通ヘッダー */
-  import { DRIVER_SITE_URL } from "../core/portalMeta.ts";
+  /** ナビゲーション・マップ誘導・テーマ切替を提供する共通ヘッダー */
+  import { NAVIGATOR_WEB_URL } from "../core/portalMeta.ts";
   import { themeState } from "../states/themeState.svelte.ts";
 
   let { title = "Machirun" }: { title?: string } = $props();
 </script>
 
-<!-- 共通ヘッダー（狭い画面ではリンク文言を隠してアイコンのみ表示する） -->
+<!-- 共通ヘッダー（狭い画面でもタイトルと操作ボタンが重ならない構成） -->
 <header class="fixed surface-container">
   <nav aria-label="メインナビゲーション">
-    <a class="row max" href="/">
+    <a class="row max portal-min-w0" href="/">
       <i aria-hidden="true">directions_bus</i>
-      <h6 class="small">{title}</h6>
+      <h6 class="small truncate no-margin">{title}</h6>
     </a>
     <a
       class="button transparent"
-      href={DRIVER_SITE_URL}
+      href={NAVIGATOR_WEB_URL}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Machirun Driver 公式サイト（新しいタブで開く）"
+      aria-label="町林市マップを開く（新しいタブで開く）"
     >
-      <i aria-hidden="true">open_in_new</i>
-      <span class="m l">Machirun Driver</span>
+      <i aria-hidden="true">map</i>
+      <span>マップ</span>
     </a>
     <button
       type="button"
