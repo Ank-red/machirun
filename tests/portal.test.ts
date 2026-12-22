@@ -16,6 +16,10 @@ import {
   NAVIGATOR_WEB_URL,
   escapeHtmlAttr,
 } from "../src/core/portalMeta.ts";
+import {
+  patchReadmeDefines,
+  rewriteReadmeHtmlLinks,
+} from "../scripts/viteReadmeAssets.ts";
 import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
@@ -169,7 +173,11 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
   it("公開ソース・設定・ドキュメントに非公開プロジェクト名称が混入していない", () => {
     const targets = [
       resolve(REPO_ROOT, "index.html"),
+      resolve(REPO_ROOT, "package.json"),
       resolve(REPO_ROOT, "README.md"),
+      resolve(REPO_ROOT, "README/CODING_STANDARDS.md"),
+      resolve(REPO_ROOT, "README/img/overview.svg"),
+      ...collectTextFiles(resolve(REPO_ROOT, "scripts")),
       ...collectTextFiles(resolve(REPO_ROOT, "src")),
       ...collectTextFiles(resolve(REPO_ROOT, "public")),
     ];
@@ -288,5 +296,55 @@ describe("sanitizeBeerCssFonts", () => {
       );
       expect(openBraces).toBe(closeBraces);
     }
+  });
+});
+
+describe("viteReadmeAssets", () => {
+  it("README 内の相対リンクを GitHub blob URL へ変換し外部リンク属性を補完する", () => {
+    const html = [
+      '<a href="./README/DEVELOPMENT.md">開発ガイド</a>',
+      '<a href="./README/CODING_STANDARDS.md">規約</a>',
+      '<a href="./README/CHANGELOG.md">更新履歴</a>',
+      '<a href="./AGENTS.md">AGENTS</a>',
+      '<a href="./LICENSE">LICENSE</a>',
+      '<a href="https://machirun-navigator.ank.red/">Navigator</a>',
+      '<a href="#apps">一覧</a>',
+    ].join("\n");
+
+    const rewritten = rewriteReadmeHtmlLinks(
+      html,
+      "git+https://github.com/Ank-red/machirun.git",
+    );
+
+    for (const relPath of [
+      "README/DEVELOPMENT.md",
+      "README/CODING_STANDARDS.md",
+      "README/CHANGELOG.md",
+      "AGENTS.md",
+      "LICENSE",
+    ]) {
+      expect(rewritten).toContain(
+        `href="https://github.com/Ank-red/machirun/blob/prime/${relPath}" target="_blank" rel="noopener noreferrer"`,
+      );
+    }
+    expect(rewritten).toContain(
+      '<a href="https://machirun-navigator.ank.red/">Navigator</a>',
+    );
+    expect(rewritten).toContain('<a href="#apps">一覧</a>');
+  });
+
+  it("patchReadmeDefines が __APP_README_HTML__ のみ書き換え他キーを保持する", () => {
+    const patched = patchReadmeDefines(
+      {
+        __APP_TITLE__: JSON.stringify("Machirun"),
+        __APP_README_HTML__: JSON.stringify('<p><a href="./LICENSE">L</a></p>'),
+      },
+      "https://github.com/Ank-red/machirun",
+    );
+
+    expect(patched.__APP_TITLE__).toBe(JSON.stringify("Machirun"));
+    expect(JSON.parse(patched.__APP_README_HTML__ ?? '""')).toBe(
+      '<p><a href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer">L</a></p>',
+    );
   });
 });

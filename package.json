@@ -4,7 +4,7 @@
   "private": true,
   "version": "1.4.1-pre.2",
   "type": "module",
-  "description": "VRChatワールド「町林市 - ドライブ＆フライト」乗客向けバス運行位置案内ポータル",
+  "description": "VRChatワールド「町林市 - ドライブ＆フライト」向けの交通・地図・現地調査ポータル",
   "author": {
     "name": "ANKRED",
     "url": "https://ank.red",
