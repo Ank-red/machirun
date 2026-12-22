@@ -1,5 +1,16 @@
 # 更新履歴
 
+## [1.4.1] - 2026-12-22
+
+### 🛠️ 変更・改善
+
+- 構成図と案内表記を3アプリ総合ポータルに合わせて更新 ([`fbe9a33`](https://github.com/Ank-red/machirun/commit/fbe9a33))
+
+### 🐛 修正
+
+- 狭い画面でのボタン表示とガイド画像の比率を改善 ([`2aed3ac`](https://github.com/Ank-red/machirun/commit/2aed3ac))
+- 内蔵ガイドの画像表示とドキュメントリンク切れを修正 ([`0da97c8`](https://github.com/Ank-red/machirun/commit/0da97c8))
+
 ## [1.4.1-pre.2] - 2026-12-21
 
 ### 🛠️ 変更・改善
