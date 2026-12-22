@@ -1,51 +1,41 @@
-# Machirun (まちるん)
+# Machirun（まちるん）
 
-![Machirun 町林市 Web ポータル構成図](./README/img/overview.svg)
+![Machirun 町林市総合 Web ポータル構成図](./README/img/overview.svg)
 
-**Machirun（まちるん）** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータル（[machirun.ank.red](https://machirun.ank.red)）です。
-町林市での移動・運転・現地調査を支える 3 つの公開アプリの案内と、将来のリアルタイム運行位置案内（バスロケ）に向けた情報発信を行っています。
+**Machirun（まちるん）** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータル（[https://machirun.ank.red/](https://machirun.ank.red/)）です。
+移動・運転・現地調査それぞれの目的に合わせた 3 つの公開アプリの案内、デスクトップ版の公式ダウンロードページ、およびブラウザですぐ使える `Machirun Navigator` Web / PWA 版を単一ドメインに集約しています。
 
 ## 公開アプリラインナップ
 
 ### Machirun Navigator（Web / PWA / デスクトップ）
 
-町林市の路線・停留所・施設をすぐ確認・経路案内できる地図アプリです。
+町林市の路線・停留所・施設を確認し、経路案内できる地図アプリです。将来のバスリアルタイム運行位置案内機能も `Machirun Navigator` 側へ統合予定です。
 
-- **Web 版マップ**: [https://machirun-navigator.ank.red/](https://machirun-navigator.ank.red/)
-- **デスクトップ版ダウンロード**: [https://machirun-navigator.ank.red/download/](https://machirun-navigator.ank.red/download/)
+- **Web / PWA 版マップ**: [https://machirun.ank.red/navigator/](https://machirun.ank.red/navigator/)
+- **デスクトップ版ダウンロード**: [https://machirun.ank.red/download/navigator/](https://machirun.ank.red/download/navigator/)
 - **ソースコード**: [Ank-red/machirun-navigator](https://github.com/Ank-red/machirun-navigator)
 
 ### Machirun Driver（Windows / Linux）
 
-OptDia / OuDiaSecond 対応ダイヤ取込・車内 LCD 同期・音声案内・VR オーバーレイを備えた運転手向け車載器アプリです。
+ダイヤ取込・車内 LCD 同期・音声案内・VR オーバーレイを備えた運転手向け車載器アプリです。
 
-- **公式サイト・ダウンロード**: [https://machirun-driver.ank.red/](https://machirun-driver.ank.red/)
-- **ソースコード・リリース一覧**: [Ank-red/machirun-driver](https://github.com/Ank-red/machirun-driver)
-
-路線プリセット形式（`.mchrn`）の仕様も公式サイトで案内しています。
+- **ダウンロードページ**: [https://machirun.ank.red/download/driver/](https://machirun.ank.red/download/driver/)
+- **ソースコード**: [Ank-red/machirun-driver](https://github.com/Ank-red/machirun-driver)
 
 ### Machirun Explorer（Windows / Linux）
 
 現地調査写真の整理・汎用公文書 PDF 報告書生成・Discord テキスト出力・地図確認を備えた調査アプリです。
 
-- **公式サイト・ダウンロード**: [https://machirun-explorer.ank.red/](https://machirun-explorer.ank.red/)
-- **ソースコード・リリース一覧**: [Ank-red/machirun-explorer](https://github.com/Ank-red/machirun-explorer)
-
-## 町林市バス リアルタイム運行位置案内（準備中）
-
-将来、本サイト（[machirun.ank.red](https://machirun.ank.red)）にて **Machirun Driver** と連携した乗客向けバスロケーションシステムを公開予定です。バスの現在位置や運行状況をブラウザから確認できるよう整備を進めています。
-
-## 旧 URL の転送について
-
-- **旧配布ページ（`/download/`）**: 運転手向けデスクトップアプリ `Machirun Driver` の公式サイト（`https://machirun-driver.ank.red/`）へ自動的に転送されます。
-- **旧「町林市マップ」（`/map/`・`/city-map/`）**: トップページ（`/`）へ自動的に転送されます。地図・経路案内は [Machirun Navigator](https://machirun-navigator.ank.red/) をご利用ください。
+- **ダウンロードページ**: [https://machirun.ank.red/download/explorer/](https://machirun.ank.red/download/explorer/)
+- **ソースコード**: [Ank-red/machirun-explorer](https://github.com/Ank-red/machirun-explorer)
 
 ## 開発者向けドキュメント
 
-開発環境の構築・コマンド一覧・Cloudflare Pages デプロイ・検証ゲート・リリース運用については、以下のドキュメントを参照してください：
+開発環境の構築・サブアプリ統合ビルド・Cloudflare Pages 配備・検証ゲート・リリース運用については、以下のドキュメントを参照してください。
 
 - [開発ガイド (DEVELOPMENT.md)](./README/DEVELOPMENT.md)
 - [固有コーディング規約 (CODING_STANDARDS.md)](./README/CODING_STANDARDS.md)
+- [構成仕様書 (ARCHITECTURE.md)](./README/ARCHITECTURE.md)
 - [更新履歴 (CHANGELOG.md)](./README/CHANGELOG.md)
 - [エージェント運用規約 (AGENTS.md)](./AGENTS.md)
 

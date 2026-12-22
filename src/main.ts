@@ -1,17 +1,19 @@
-/** テーマ初期化と Svelte ルートアプリのマウントを行う起動エントリー */
+/** テーマ・ルーター初期化と Svelte ルートアプリの `<body>` 直下マウントを行う起動エントリー */
 import "@fontsource-variable/noto-sans-jp";
 import "beercss";
 import "material-dynamic-colors";
 import "./app.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
+import { routerState } from "./states/routerState.svelte.ts";
 import { themeState } from "./states/themeState.svelte.ts";
 
 await themeState.initialize();
+routerState.initialize();
 
-/** 乗客向け案内アプリケーションのマウントインスタンス */
+/** ポータルアプリケーションのマウントインスタンス（`<body>` 直下） */
 const app = mount(App, {
-  target: document.getElementById("app")!,
+  target: document.body,
 });
 
 export default app;

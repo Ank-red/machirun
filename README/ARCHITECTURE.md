@@ -4,20 +4,24 @@
 
 ## 1. 戦区サマリー & レイヤー別モジュール一覧
 
-- 解析対象モジュール数: **7**
-- 総行数: **619** 行
+- 解析対象モジュール数: **11**
+- 総行数: **1,947** 行
 - 800 行超ファイル数: **0**
 - doc 未記載の公開要素数: **0**
 
-| レイヤー     | ファイル                          | 行数 | 要約                                                                               |
-| :----------- | :-------------------------------- | ---: | :--------------------------------------------------------------------------------- |
-| `scripts`    | `scripts/viteReadmeAssets.ts`     |  232 | Vite ビルド時に README 内ローカル画像パスおよび相対リンクを解決する補助            |
-| `src`        | `src/app.d.ts`                    |    7 | Svelte / Vite / BeerCSS / toolkit-dev のグローバル型参照宣言                       |
-| `src/core`   | `src/core/portalMeta.ts`          |  142 | ポータル共通の公開アプリ定義・外部リンク・ライセンス定数および HTML エスケープ関数 |
-| `src/core`   | `src/core/types.ts`               |    3 | ポータル全体のカラーモード                                                         |
-| `src`        | `src/main.ts`                     |   18 | テーマ初期化と Svelte ルートアプリのマウントを行う起動エントリー                   |
-| `src/states` | `src/states/themeState.svelte.ts` |   87 | ダーク／ライトテーマ状態管理とブランドカラー適用を行う Rune ストア                 |
-| `root`       | `vite.config.ts`                  |  130 | Vite ビルド設定およびアプリメタ・README 注入・BeerCSS フォント最適化プラグイン構成 |
+| レイヤー | ファイル | 行数 | 要約 |
+| :--- | :--- | ---: | :--- |
+| `scripts` | `scripts/buildSubApps.ts` | 278 | サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし dist/navigator/ へ統合するスクリプト |
+| `scripts` | `scripts/viteReadmeAssets.ts` | 233 | Vite ビルド時に README 内ローカル画像パスおよび相対リンクを解決する補助 |
+| `src` | `src/app.d.ts` | 7 | Svelte / Vite / BeerCSS / toolkit-dev のグローバル型参照宣言 |
+| `src/core` | `src/core/portalMeta.ts` | 302 | ポータル共通の公開アプリ定義・ルーティング解決・OGP 生成・URL/HTML 安全ユーティリティ |
+| `src/core` | `src/core/releaseApi.ts` | 380 | GitHub Releases API からの配布情報取得・アセット分類・更新履歴安全パース処理 |
+| `src/core` | `src/core/types.ts` | 191 | ポータル全体・ルーティング・ロゴ・配布リリース取得の共通ドメイン型定義 |
+| `src` | `src/main.ts` | 20 | テーマ・ルーター初期化と Svelte ルートアプリの <body> 直下マウントを行う起動エントリー |
+| `src/states` | `src/states/downloadState.svelte.ts` | 143 | アプリ別ダウンロード画面のリリース取得・安定版／プレリリース切替を管理する Rune ストア |
+| `src/states` | `src/states/routerState.svelte.ts` | 141 | History API ベースのクライアントサイド画面遷移とドキュメントタイトル同期を担う Rune ストア |
+| `src/states` | `src/states/themeState.svelte.ts` | 87 | ダーク／ライトテーマ状態管理とブランドカラー適用を行う Rune ストア |
+| `root` | `vite.config.ts` | 165 | Vite ビルド設定およびアプリメタ・README 注入・ダウンロード静的 HTML 生成・BeerCSS フォント最適化プラグイン構成 |
 
 ## 2. モジュール依存関係図
 
@@ -25,14 +29,25 @@
 
 ```mermaid
 flowchart LR
+  n_scripts_buildSubApps_ts["scripts/buildSubApps.ts"]
   n_scripts_viteReadmeAssets_ts["scripts/viteReadmeAssets.ts"]
   n_src_app_d_ts["src/app.d.ts"]
   n_src_core_portalMeta_ts["src/core/portalMeta.ts"]
+  n_src_core_releaseApi_ts["src/core/releaseApi.ts"]
   n_src_core_types_ts["src/core/types.ts"]
   n_src_main_ts["src/main.ts"]
+  n_src_states_downloadState_svelte_ts["src/states/downloadState.svelte.ts"]
+  n_src_states_routerState_svelte_ts["src/states/routerState.svelte.ts"]
   n_src_states_themeState_svelte_ts["src/states/themeState.svelte.ts"]
   n_vite_config_ts["vite.config.ts"]
+  n_src_core_portalMeta_ts --> n_src_core_types_ts
+  n_src_core_releaseApi_ts --> n_src_core_types_ts
+  n_src_main_ts --> n_src_states_routerState_svelte_ts
   n_src_main_ts --> n_src_states_themeState_svelte_ts
+  n_src_states_downloadState_svelte_ts --> n_src_core_releaseApi_ts
+  n_src_states_downloadState_svelte_ts --> n_src_core_types_ts
+  n_src_states_routerState_svelte_ts --> n_src_core_portalMeta_ts
+  n_src_states_routerState_svelte_ts --> n_src_core_types_ts
   n_src_states_themeState_svelte_ts --> n_src_core_types_ts
   n_vite_config_ts --> n_scripts_viteReadmeAssets_ts
   n_vite_config_ts --> n_src_core_portalMeta_ts
@@ -40,20 +55,50 @@ flowchart LR
 
 ## 3. 公開型・Discriminated Union・Rust 型カタログ
 
-| 種別        | 型名             | ファイル                 | 説明                                      |
-| :---------- | :--------------- | :----------------------- | :---------------------------------------- |
-| `interface` | `PortalAppLink`  | `src/core/portalMeta.ts` | ポータルカード内の外部リンク情報          |
-| `interface` | `PortalAppEntry` | `src/core/portalMeta.ts` | 公開アプリラインナップの 1 アプリ分の定義 |
-| `type`      | `ThemeMode`      | `src/core/types.ts`      | ポータル全体のカラーモード                |
+| 種別 | 型名 | ファイル | 説明 |
+| :--- | :--- | :--- | :--- |
+| `interface` | `SubAppValidationResult` | `scripts/buildSubApps.ts` | サブアプリ検証結果 |
+| `type` | `ThemeMode` | `src/core/types.ts` | ポータル全体のカラーモード |
+| `type` | `PortalAppId` | `src/core/types.ts` | 公開アプリの識別子（URL /download/<id>/ およびロゴ名と対応） |
+| `type` | `PortalLinkKind` | `src/core/types.ts` | ポータルカード／ダウンロード画面で扱うリンク遷移種別 |
+| `interface` | `PortalAppLink` | `src/core/types.ts` | ポータルカード内のアクションリンク定義 |
+| `interface` | `BrandWordmarkSpec` | `src/core/types.ts` | public/Machirun_<App>.svg のマスク描画・トリミング仕様 |
+| `interface` | `PortalAppDownloadMeta` | `src/core/types.ts` | ダウンロードページに表示するアプリ固有情報 |
+| `interface` | `PortalAppEntry` | `src/core/types.ts` | 公開アプリラインナップの 1 アプリ分の定義 |
+| `discriminated-union` | `PortalRoute` | `src/core/types.ts` | History API ルーターで解決される画面種別 |
+| `type` | `ReleaseChannel` | `src/core/types.ts` | リリースチャンネル（安定版またはプレリリースを含む最新版） |
+| `type` | `InstallerPlatformKind` | `src/core/types.ts` | インストーラ配布アセットのプラットフォーム種別 |
+| `interface` | `InstallerPlatformSpec` | `src/core/types.ts` | インストーラプラットフォーム別の表示仕様 |
+| `interface` | `ReleaseAssetEntry` | `src/core/types.ts` | GitHub Release に添付された配布インストーラ 1 件 |
+| `discriminated-union` | `ReleaseNoteBlock` | `src/core/types.ts` | 更新履歴 Markdown から安全に構造化したテキストブロック |
+| `interface` | `ReleaseSummary` | `src/core/types.ts` | 1 リリース分の整形済み情報 |
+| `type` | `ReleaseFetchState` | `src/core/types.ts` | リリース取得状態（Discriminated Union） |
 
 ## 4. 公開関数・Tauri コマンド仕様一覧
 
-| 種別       | シグネチャ                                                                                                         | ファイル                      | 説明                                                                                          |
-| :--------- | :----------------------------------------------------------------------------------------------------------------- | :---------------------------- | :-------------------------------------------------------------------------------------------- |
+| 種別 | シグネチャ | ファイル | 説明 |
+| :--- | :--- | :--- | :--- |
+| `function` | `export function assertSafeReleaseTag(ref: string): string` | `scripts/buildSubApps.ts` | リリースタグ／ブランチ名が安全な文字列かを検証する。 |
+| `function` | `export function hasInlineScript(html: string): boolean` | `scripts/buildSubApps.ts` | HTML 内に実行可能なインライン <script>（src 属性なし）が含まれているかを判定する。 |
+| `function` | `export function validateSubAppBundle( bundleDir: string, ): SubAppValidationResult` | `scripts/buildSubApps.ts` | dist/navigator/ のビルド成果物が公開要件および CSP 整合を満たしているかを検証する。 |
 | `function` | `export function rewriteReadmeHtmlLinks( html: string, repositoryUrl: string, branch: string = "prime", ): string` | `scripts/viteReadmeAssets.ts` | README 変換済み HTML 内の相対ドキュメントリンク（./README/*.md、./AGENTS.md、./LICENSE 等）を |
-| `function` | `export function readmeAssetsPlugin(projectRoot: string): Plugin`                                                  | `scripts/viteReadmeAssets.ts` | README/img/ 配下の画像ファイルを開発サーバー・プレビューサーバーで配信し、                    |
-| `function` | `export function escapeHtmlAttr(value: string): string`                                                            | `src/core/portalMeta.ts`      | HTML 属性値およびテキスト埋め込み向けに特殊文字をエスケープする。                             |
-| `function` | `export function sanitizeBeerCssFonts(css: string): string`                                                        | `vite.config.ts`              | BeerCSS CSS から未使用アイコンフォント定義と外部 CDN フォールバック URL を除去する。          |
+| `function` | `export function readmeAssetsPlugin(projectRoot: string): Plugin` | `scripts/viteReadmeAssets.ts` | README/img/ 配下の画像ファイルを開発サーバー・プレビューサーバーで配信し、 |
+| `function` | `export function resolvePortalAppById(id: string): PortalAppEntry \| null` | `src/core/portalMeta.ts` | アプリ ID が公開定義に存在するか判定し、該当エントリを返す。 |
+| `function` | `export function getPortalApp(id: PortalAppId): PortalAppEntry` | `src/core/portalMeta.ts` | アプリ ID を安全に取得する（UI 内部など確定済み ID 向け）。 |
+| `function` | `export function resolveRouteFromPathname(pathname: string): PortalRoute` | `src/core/portalMeta.ts` | URL パス名からポータル内ルートを解決する。 |
+| `function` | `export function formatPageTitle( route: PortalRoute, appTitle: string = "Machirun", ): string` | `src/core/portalMeta.ts` | ルートに応じた <title> 文字列を生成する。 |
+| `function` | `export function isSafeHttpsUrl(url: string): boolean` | `src/core/portalMeta.ts` | 文字列が完全修飾 HTTPS URL かを検証する。 |
+| `function` | `export function escapeHtmlAttr(value: string): string` | `src/core/portalMeta.ts` | HTML 属性値およびテキスト埋め込み向けに特殊文字をエスケープする。 |
+| `function` | `export function applyDownloadMetaToHtml( baseHtml: string, app: PortalAppEntry, options:` | `src/core/portalMeta.ts` | ベース HTML 内の <title>・description・OGP メタタグを指定アプリ向けに置換する。 |
+| `function` | `export function buildReleasesApiUrl(repoSlug: string): string` | `src/core/releaseApi.ts` | 対象リポジトリの GitHub Releases API エンドポイント URL を生成する。 |
+| `function` | `export function classifyInstallerPlatform( fileName: string, ): InstallerPlatformKind` | `src/core/releaseApi.ts` | アセットファイル名からインストーラのプラットフォーム種別を判定する。 |
+| `function` | `export function isSafeGitHubReleaseUrl(url: string, repoSlug: string): boolean` | `src/core/releaseApi.ts` | ダウンロード URL が対象リポジトリの安全な GitHub HTTPS URL かを検証する。 |
+| `function` | `export function formatFileSize(bytes: number): string` | `src/core/releaseApi.ts` | バイト数を読みやすい単位表記（B / KB / MB / GB）へ変換する。 |
+| `function` | `export function formatReleaseDate(isoString: string): string` | `src/core/releaseApi.ts` | ISO 8601 日時文字列を日本語の日付表記（YYYY年M月D日）へ変換する。 |
+| `function` | `export function parseReleaseNotes(rawBody: string): ReleaseNoteBlock[]` | `src/core/releaseApi.ts` | リリースノート Markdown 本文を {@html} 不使用で描画できる安全なブロック配列へ変換する。 |
+| `function` | `export function normalizeGithubReleases( payload: unknown, repoSlug: string, ): ReleaseSummary[]` | `src/core/releaseApi.ts` | GitHub API の生リリース配列を検証・整形し、ドラフト除外済みの一覧へ変換する。 |
+| `function` | `export async function fetchAppReleases( app: PortalAppEntry, options:` | `src/core/releaseApi.ts` | 指定アプリの公開リリース一覧を GitHub API から取得する。 |
+| `function` | `export function sanitizeBeerCssFonts(css: string): string` | `vite.config.ts` | BeerCSS CSS から未使用アイコンフォント定義と外部 CDN フォールバック URL を除去する。 |
 
 ## 5. 品質メトリクス
 
