@@ -71,7 +71,16 @@
 .portal-app-actions > a.button {
   box-sizing: border-box;
   width: 100%;
+  min-inline-size: 0;
   margin: 0;
+  padding-inline: 0.75rem;
+}
+
+.portal-app-actions > a.button > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* バスロケ予告カードの本文余白 */
@@ -108,4 +117,8 @@
 .readme-content :is(img, pre, table) {
   max-width: 100%;
   overflow-x: auto;
+}
+
+.readme-content img {
+  height: auto;
 }
