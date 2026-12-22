@@ -5,6 +5,10 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import packageJson from "./package.json" with { type: "json" };
+import {
+  patchReadmeDefines,
+  readmeAssetsPlugin,
+} from "./scripts/viteReadmeAssets.ts";
 import { escapeHtmlAttr } from "./src/core/portalMeta.ts";
 
 /** BeerCSS の配布 CSS（minified / 非 minified）を示すモジュールパス判定パターン */
@@ -48,14 +52,18 @@ export default defineConfig(() => {
   return {
     root: import.meta.dirname,
     publicDir: resolve(import.meta.dirname, "public"),
-    define: createAppDefines({
-      packageJson,
-      cwd: import.meta.dirname,
-      includeChangelog: false,
-      includeReadme: true,
-    }),
+    define: patchReadmeDefines(
+      createAppDefines({
+        packageJson,
+        cwd: import.meta.dirname,
+        includeChangelog: false,
+        includeReadme: true,
+      }),
+      appMeta.APP_REPOSITORY_URL ?? "",
+    ),
     plugins: [
       createBeerCssFontSanitizerPlugin(),
+      readmeAssetsPlugin(import.meta.dirname),
       {
         name: "html-transform",
         transformIndexHtml: {
