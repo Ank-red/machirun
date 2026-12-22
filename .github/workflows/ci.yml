@@ -61,7 +61,9 @@ jobs:
       - name: Run unit tests
         run: bun test
 
-      - name: Build production bundle
+      - name: Build portal and integrated Navigator PWA
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun run build
 
   release:
@@ -140,8 +142,10 @@ jobs:
         if: steps.cf_secrets.outputs.configured == 'true'
         run: bun install --frozen-lockfile
 
-      - name: Build production bundle
+      - name: Build portal and integrated Navigator PWA
         if: steps.cf_secrets.outputs.configured == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: bun run build
 
       - name: Deploy to Cloudflare Pages

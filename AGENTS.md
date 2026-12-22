@@ -10,51 +10,42 @@
 - 適用スタック規約:
   - `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）
 
-※複数リポジトリにまたがる仕様変更・共通化が必要な場合はユーザーへ報告すること。単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
+※単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
 
 ## 2. プロジェクト概要・進行教義・固有ドキュメント
 
-**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの乗客用 Web ポータル（運行位置案内・運転手向け `Machirun Driver` 公式サイト誘導・アプリ内蔵使い方ガイド、Bun + Vite + Svelte 5 + Cloudflare Pages）。
+**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータル（`https://machirun.ank.red/`、Bun + Vite + Svelte 5 + BeerCSS + Cloudflare Pages）であり、以下を単一ドメインに集約する。
 
-- エンドユーザー向け概要・使い方: [`README.md`](./README.md)
+- `/` : 公開 3 アプリ（`Navigator` / `Driver` / `Explorer`）の案内ポータル・内蔵使い方ガイド
+- `/download/<app>/` : GitHub Releases API から最新安定版／プレリリース・OS 別インストーラ・更新履歴を取得して表示する統合ダウンロードページ（ビルド時にアプリ別 OGP HTML を静的生成）
+- `/navigator/` : `Ank-red/machirun-navigator` 最新安定版リリースの Web / PWA ビルドを同梱配信
+
+主要ドキュメント：
+
+- エンドユーザー向け概要: [`README.md`](./README.md)
 - 開発手順・ビルド・デプロイ・リリース運用: [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md)
 - 固有コーディング規約: [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md)
-- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)（`machirun-driver` と同期した `1.4.0` 系列）
+- 構成仕様書: [`README/ARCHITECTURE.md`](./README/ARCHITECTURE.md)
+- 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)
 - ライセンス: [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE)
 
 ### ブランチ・Worktree・PR 運用原則
 
-- **`develop` 統合運用（`prime` 直 push 禁止）**: `prime` ブランチへの直接コミット／直接 push を禁止する。日常の開発・修正は `develop` ブランチ（作業ブランチからのローカルマージ含む）へ集約し、全検証ゲート通過後に `origin/develop` へ push する。完成後に司令の指示で `develop` → `prime` の Pull Request を発行する（最終承認・マージは司令が実施）。
-- **平易な日本語コミット規約**:
-  - 接頭辞は `Add:`（追加）/ `Change:`（変更）/ `Fix:`（修正）/ `Remove:`（削除）/ `Dev:` の 5 種のみとし、使う人から見た変化で選ぶ。
-  - `Add:` / `Change:` / `Fix:` / `Remove:` の 1 行目には関数名・ファイル名・技術専門用語を書かず、使う人から見た変化を平易な日本語で記述する。
-  - 裏方実装・CI・規約整備・依存更新・バージョン更新など、使う人から見た挙動が変わらない変更はすべて `Dev:` とする。
-- **単一リポジトリ内の並列展開（`.worktrees/`）**: 同一リポジトリ内で複数タスクを並列実装する場合は、`.worktrees/<branch>`（`.gitignore` 対象）で物理ディレクトリを分離し、ファイル境界契約を守って競合を防止する。
-- **リリース運用・CI 一元化**: バージョンバンプ・リリース処理は司令（人間）が実施する。CI/リリースは単一の `.github/workflows/ci.yml` と `ank-dev ci-release` に集約する。
+- **`develop` 統合運用（`prime` 直 push 禁止）**: `prime` ブランチへの直接コミット／直接 push を禁止する。開発・修正は `develop` ブランチへ集約し、全検証ゲート通過後に `develop` → `prime` の Pull Request を発行する。
+- **平易な日本語コミット規約**: 接頭辞は `Add:` / `Change:` / `Fix:` / `Remove:` / `Dev:` の 5 種のみとし、前 4 種の 1 行目には関数名・ファイル名・技術専門用語を書かず、使う人から見た変化を平易な日本語で記述する。
 
 ## 3. リポジトリ固有の境界制約・不変条件
 
-以下の 2 大不変条件および境界制約を例外なく厳守する。
+1. **未許諾生測量データ・ローカル地図の公開禁止**: `public/` および `dist/navigator/` へ `layers/` や `local-map/` を絶対に混入させてはならない。
+2. **ルートログのオンライン共有機能の禁止**: ルートログのオンライン共有機能を一切設けてはならない。
+3. **単一情報源の維持**: 公開アプリ定義は `src/core/portalMeta.ts` の `MACHIRUN_PORTAL_APPS` で一元管理する。
+4. **Bun ランタイム固定（`bun --bun`）**: フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
+5. **セキュリティヘッダ維持**: `public/_headers` の単一統合 CSP（`script-src 'self'`, `font-src 'self' data:`, `connect-src 'self' https://api.github.com https://maps.machirun.ank.red`, `worker-src 'self'`, `manifest-src 'self'` 等）を不用意に緩和しない。
 
-1. **【不変条件 1】公開マップへの未許諾生測量データの配置禁止**:
-   - 全公開アセット（`public/` 配下）へ未許諾の生測量データを配置してはならない。
-2. **【不変条件 2】ルートログのオンライン共有機能の完全禁止**:
-   - ルートログのオンライン共有機能を一切設けてはならない（Machirun 系エコシステム全体で外部通信を行うのは `Machirun Driver` → `Machirun` バスロケ連携のみ）。
+## 4. 検証ゲート
 
-- **運転手向け機能および配布責務の分離**:
-  - バス運転手向け車載器・停留所エディタ・放送配信機能は別リポジトリ `machirun-driver` へ分離済みのため、本リポジトリへ持ち込まない。
-  - `Machirun Driver` 公式ダウンロードページの配布責務は `machirun-driver` リポジトリ（`https://machirun-driver.ank.red/`）へ移管済みであり、本リポジトリは公式サイトへの安全なリンク誘導のみを担当する。旧 `/download/` は `public/_redirects` で公式サイトへ恒久転送する。
-- **Bun ランタイム固定（`bun --bun`）**:
-  - Node.js 同居環境での設定読込エラーを防ぐため、フロントエンドの Vite / `svelte-check` 実行には `bun --bun` を維持する。
-- **セキュリティヘッダと自動デプロイへの配慮**:
-  - `public/_headers` の CSP 等セキュリティヘッダ（`connect-src 'self'` による外部通信遮断方針）を不用意に緩和しない。
-  - 単一の `.github/workflows/ci.yml`（Release-Gated Deploy）により、`prime` ブランチ統合・プレリリースで Cloudflare Pages の Preview 環境へ、安定版タグ（`vX.Y.Z`）で本番環境へ自動配備されるため、全検証ゲート未通過の変更を統合しない。
-
-## 4. 検証ゲート（完了報告前に必須実行）
-
-コードを変更したら、完了報告前に以下がエラー・警告ゼロで通過することを確認する：
+変更時は完了前に以下がエラー・警告ゼロで通過することを確認する：
 
 - 型・Svelte・フォーマットチェック: `bun run check`
 - ユニットテスト: `bun test`
-- 本番ビルド確認: `bun run build`
-- UI 実測検収（UI 変更時必須）: 開発／プレビューサーバーを起動し、`chrome-devtools` MCP で実描画・レイアウト崩れ（PC 1280px / モバイル 390px）・テーマ切替・コンソールエラーゼロを実測確認する（確認後は起動したサーバープロセスを必ず終了する）。
+- 統合ビルド確認: `bun run build`（`dist/navigator/` の必須ファイルおよび `local-map` 非混入検証含む）

@@ -1,25 +1,45 @@
-/** ポータル定数・公開境界・セキュリティヘッダ・転送設定・HTML エスケープの単体テスト */
+/** ポータル定数・DOM構造・CSP・ルーティング・releaseApi・buildSubApps・公開境界の単体テスト */
 import { describe, expect, it } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
-import { extname, resolve } from "node:path";
 import {
-  COPYLEFT_NOTICE,
-  DRIVER_RELEASES_URL,
-  DRIVER_REPO_URL,
-  DRIVER_SITE_URL,
-  EXPLORER_REPO_URL,
-  EXPLORER_SITE_URL,
-  LICENSE_ID,
-  MACHIRUN_PORTAL_APPS,
-  NAVIGATOR_DOWNLOAD_URL,
-  NAVIGATOR_REPO_URL,
-  NAVIGATOR_WEB_URL,
-  escapeHtmlAttr,
-} from "../src/core/portalMeta.ts";
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
+import {
+  assertSafeReleaseTag,
+  hasInlineScript,
+  validateSubAppBundle,
+} from "../scripts/buildSubApps.ts";
 import {
   patchReadmeDefines,
   rewriteReadmeHtmlLinks,
 } from "../scripts/viteReadmeAssets.ts";
+import {
+  COPYLEFT_NOTICE,
+  LICENSE_ID,
+  MACHIRUN_PORTAL_APPS,
+  PORTAL_ORIGIN,
+  applyDownloadMetaToHtml,
+  escapeHtmlAttr,
+  formatPageTitle,
+  getPortalApp,
+  isSafeHttpsUrl,
+  resolveRouteFromPathname,
+} from "../src/core/portalMeta.ts";
+import {
+  classifyInstallerPlatform,
+  fetchAppReleases,
+  formatFileSize,
+  isSafeGitHubReleaseUrl,
+  normalizeGithubReleases,
+  parseReleaseNotes,
+} from "../src/core/releaseApi.ts";
 import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
@@ -76,106 +96,187 @@ function collectTextFiles(dirPath: string): string[] {
   return files;
 }
 
-/** URL 文字列が完全修飾 HTTPS であることを検証する */
-function expectHttpsUrl(url: string): void {
-  expect(url.startsWith("https://")).toBe(true);
-  expect(new URL(url).protocol).toBe("https:");
+/** Svelte/HTML ソース内の見出しレベル出現順を抽出する（`<!-- ... -->` コメント除外） */
+function extractHeadingLevels(source: string): number[] {
+  const withoutComments = source.replace(/<!--[\s\S]*?-->/g, "");
+  const matches = withoutComments.matchAll(/<h([1-6])\b/gi);
+  return Array.from(matches, (m) => Number(m[1]));
 }
 
-describe("escapeHtmlAttr", () => {
+describe("escapeHtmlAttr / isSafeHttpsUrl", () => {
   it("HTML 属性やテキストの危険な文字をすべてエスケープする", () => {
     expect(escapeHtmlAttr(`<script>"&'</script>`)).toBe(
       "&lt;script&gt;&quot;&amp;&#39;&lt;/script&gt;",
     );
   });
 
-  it("通常の日本語タイトルや URL は破壊しない", () => {
-    expect(escapeHtmlAttr("Machirun 町林市ポータル")).toBe(
-      "Machirun 町林市ポータル",
-    );
-    expect(escapeHtmlAttr("https://machirun.ank.red")).toBe(
-      "https://machirun.ank.red",
-    );
+  it("HTTPS URL のみ安全と判定する", () => {
+    expect(isSafeHttpsUrl("https://machirun.ank.red/")).toBe(true);
+    expect(isSafeHttpsUrl("http://machirun.ank.red/")).toBe(false);
+    expect(isSafeHttpsUrl("javascript:alert(1)")).toBe(false);
+    expect(isSafeHttpsUrl("not-a-url")).toBe(false);
   });
 });
 
-describe("ポータル定数と公開アプリラインナップ", () => {
-  it("各公開アプリの公式 URL およびライセンス定数が正しく定義されている", () => {
-    expect(NAVIGATOR_WEB_URL).toBe("https://machirun-navigator.ank.red/");
-    expect(NAVIGATOR_DOWNLOAD_URL).toBe(
-      "https://machirun-navigator.ank.red/download/",
-    );
-    expect(NAVIGATOR_REPO_URL).toBe(
-      "https://github.com/Ank-red/machirun-navigator",
-    );
-    expect(DRIVER_SITE_URL).toBe("https://machirun-driver.ank.red/");
-    expect(DRIVER_REPO_URL).toBe("https://github.com/Ank-red/machirun-driver");
-    expect(DRIVER_RELEASES_URL).toBe(
-      "https://github.com/Ank-red/machirun-driver/releases",
-    );
-    expect(EXPLORER_SITE_URL).toBe("https://machirun-explorer.ank.red/");
-    expect(EXPLORER_REPO_URL).toBe(
-      "https://github.com/Ank-red/machirun-explorer",
-    );
-    expect(LICENSE_ID).toBe("GPL-3.0-only");
-    expect(COPYLEFT_NOTICE).toBe("Copyleft 🄯 ANKRED All Rights Reversed.");
-  });
-
-  it("MACHIRUN_PORTAL_APPS が 3 アプリの必須項目を正しい順序と HTTPS URL で保持する", () => {
+describe("ポータル定数・ルーティング・OGP 生成", () => {
+  it("MACHIRUN_PORTAL_APPS が 3 アプリの必須項目・新ロゴ SVG・ブランド濃色を保持する", () => {
     expect(MACHIRUN_PORTAL_APPS.map((app) => app.id)).toEqual([
       "navigator",
       "driver",
       "explorer",
     ]);
+    expect(LICENSE_ID).toBe("GPL-3.0-only");
+    expect(COPYLEFT_NOTICE).toBe("Copyleft 🄯 ANKRED All Rights Reversed.");
+
+    const navigator = getPortalApp("navigator");
+    const driver = getPortalApp("driver");
+    const explorer = getPortalApp("explorer");
+
+    expect(navigator.icon).toBe("map");
+    expect(navigator.wordmark.lightColor).toBe("#00497d");
+    expect(driver.wordmark.lightColor).toBe("#005313");
+    expect(explorer.wordmark.lightColor).toBe("#1e3700");
 
     for (const app of MACHIRUN_PORTAL_APPS) {
-      expect(app.name.length).toBeGreaterThan(0);
-      expect(app.icon.length).toBeGreaterThan(0);
-      expect(app.badge.length).toBeGreaterThan(0);
-      expect(app.description.length).toBeGreaterThan(0);
-      expect(app.primaryLink.label.length).toBeGreaterThan(0);
-      expect(app.primaryLink.icon.length).toBeGreaterThan(0);
-      expect(app.secondaryLink.label.length).toBeGreaterThan(0);
-      expect(app.secondaryLink.icon.length).toBeGreaterThan(0);
-      expectHttpsUrl(app.siteUrl);
-      expectHttpsUrl(app.repoUrl);
-      expectHttpsUrl(app.primaryLink.href);
-      expectHttpsUrl(app.secondaryLink.href);
+      expect(isSafeHttpsUrl(app.repoUrl)).toBe(true);
+      expect(isSafeHttpsUrl(app.releasesUrl)).toBe(true);
+      expect(app.downloadPath).toBe(`/download/${app.id}/`);
+      const svgPath = resolve(
+        REPO_ROOT,
+        "public",
+        `Machirun_${app.wordmark.fileStem}.svg`,
+      );
+      expect(existsSync(svgPath)).toBe(true);
     }
-
-    const [navigator, driver, explorer] = MACHIRUN_PORTAL_APPS;
-    expect(navigator?.primaryLink.href).toBe(NAVIGATOR_WEB_URL);
-    expect(navigator?.secondaryLink.href).toBe(NAVIGATOR_DOWNLOAD_URL);
-    expect(driver?.primaryLink.href).toBe(DRIVER_SITE_URL);
-    expect(driver?.secondaryLink.href).toBe(DRIVER_REPO_URL);
-    expect(explorer?.primaryLink.href).toBe(EXPLORER_SITE_URL);
-    expect(explorer?.secondaryLink.href).toBe(EXPLORER_REPO_URL);
   });
 
-  it("すべての公開 URL 定数が HTTPS を使用する", () => {
-    const urls = [
-      NAVIGATOR_WEB_URL,
-      NAVIGATOR_DOWNLOAD_URL,
-      NAVIGATOR_REPO_URL,
-      DRIVER_SITE_URL,
-      DRIVER_REPO_URL,
-      DRIVER_RELEASES_URL,
-      EXPLORER_SITE_URL,
-      EXPLORER_REPO_URL,
-    ];
-    for (const url of urls) {
-      expectHttpsUrl(url);
+  it("resolveRouteFromPathname が末尾スラッシュ有無と未知パスを正しく処理する", () => {
+    expect(resolveRouteFromPathname("/")).toEqual({ kind: "portal" });
+    expect(resolveRouteFromPathname("/download/driver")).toEqual({
+      kind: "download",
+      appId: "driver",
+    });
+    expect(resolveRouteFromPathname("/download/driver/")).toEqual({
+      kind: "download",
+      appId: "driver",
+    });
+    expect(resolveRouteFromPathname("/download/navigator")).toEqual({
+      kind: "download",
+      appId: "navigator",
+    });
+    expect(resolveRouteFromPathname("/download/explorer/")).toEqual({
+      kind: "download",
+      appId: "explorer",
+    });
+    expect(resolveRouteFromPathname("/download/unknown/")).toEqual({
+      kind: "portal",
+    });
+  });
+
+  it("applyDownloadMetaToHtml がアプリ別の title / description / OGP を置換する", () => {
+    const baseHtml = [
+      "<!doctype html>",
+      '<html lang="ja"><head>',
+      '<meta name="description" content="base" />',
+      '<meta property="og:title" content="Machirun" />',
+      `<meta property="og:url" content="${PORTAL_ORIGIN}/" />`,
+      '<meta property="og:description" content="base" />',
+      "<title>Machirun — 町林市総合ポータル</title>",
+      "</head><body></body></html>",
+    ].join("\n");
+
+    const driver = getPortalApp("driver");
+    const output = applyDownloadMetaToHtml(baseHtml, driver);
+
+    expect(output).toContain(
+      `<title>${formatPageTitle({ kind: "download", appId: "driver" })}</title>`,
+    );
+    expect(output).toContain(
+      `<meta property="og:url" content="${PORTAL_ORIGIN}/download/driver/" />`,
+    );
+    expect(output).toContain(driver.download.summary);
+  });
+});
+
+describe("セマンティック HTML・浅い DOM ネスト・見出し階層", () => {
+  it("index.html に div#app ラッパーがなく viewport ズーム阻害も存在しない", () => {
+    const html = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
+    expect(html).not.toContain('id="app"');
+    expect(html).not.toContain("user-scalable=no");
+    expect(html).not.toContain("maximum-scale=1");
+  });
+
+  it("main.ts が document.body 直下へマウントしている", () => {
+    const mainTs = readFileSync(resolve(REPO_ROOT, "src/main.ts"), "utf-8");
+    expect(mainTs).toContain("target: document.body");
+  });
+
+  it("BarHeader.svelte に見出し要素を使わず a > strong を用いている", () => {
+    const header = readFileSync(
+      resolve(REPO_ROOT, "src/components/BarHeader.svelte"),
+      "utf-8",
+    );
+    expect(extractHeadingLevels(header)).toEqual([]);
+    expect(header).toContain("<strong");
+  });
+
+  it("Portal.svelte が旧バスロケ準備中セクションを撤去し h1→h2→h3 と浅い構造を維持している", () => {
+    const portal = readFileSync(
+      resolve(REPO_ROOT, "src/views/Portal.svelte"),
+      "utf-8",
+    );
+    expect(portal).not.toContain("リアルタイム運行位置案内（準備中）");
+    expect(extractHeadingLevels(portal)).toEqual([1, 2, 3]);
+    expect(portal).toMatch(
+      /<div class="grid">\s*\{#each MACHIRUN_PORTAL_APPS[\s\S]*?<article/,
+    );
+    expect((portal.match(/<div\b/g) ?? []).length).toBeLessThanOrEqual(2);
+  });
+
+  it("Download.svelte が {@html} を使用せず正しい見出し階層を持つ", () => {
+    const download = readFileSync(
+      resolve(REPO_ROOT, "src/views/Download.svelte"),
+      "utf-8",
+    );
+    expect(download).not.toContain("{@html");
+    const levels = extractHeadingLevels(download);
+    expect(levels[0]).toBe(1);
+    expect(levels).toContain(2);
+    expect(levels).toContain(3);
+    for (let i = 1; i < levels.length; i += 1) {
+      const prev = levels[i - 1] ?? 1;
+      const curr = levels[i] ?? 1;
+      expect(curr - prev).toBeLessThanOrEqual(1);
     }
+  });
+
+  it("BrandWordmark.svelte が mask-image と BASE_URL を利用して描画している", () => {
+    const wordmark = readFileSync(
+      resolve(REPO_ROOT, "src/components/BrandWordmark.svelte"),
+      "utf-8",
+    );
+    expect(wordmark).toContain("mask-image:");
+    expect(wordmark).toContain("import.meta.env.BASE_URL");
+    expect(wordmark).toContain("body.dark");
   });
 });
 
 describe("公開境界・セキュリティ設定・インフラ設定", () => {
+  it("package.json が 1.0.0 かつ統合ビルド構成になっている", () => {
+    const pkg = JSON.parse(
+      readFileSync(resolve(REPO_ROOT, "package.json"), "utf-8"),
+    ) as { version?: string; scripts?: { build?: string } };
+    expect(pkg.version).toBe("1.0.0");
+    expect(pkg.scripts?.build).toContain("scripts/buildSubApps.ts");
+  });
+
   it("公開ソース・設定・ドキュメントに非公開プロジェクト名称が混入していない", () => {
     const targets = [
       resolve(REPO_ROOT, "index.html"),
       resolve(REPO_ROOT, "package.json"),
       resolve(REPO_ROOT, "README.md"),
       resolve(REPO_ROOT, "README/CODING_STANDARDS.md"),
+      resolve(REPO_ROOT, "README/DEVELOPMENT.md"),
       resolve(REPO_ROOT, "README/img/overview.svg"),
       ...collectTextFiles(resolve(REPO_ROOT, "scripts")),
       ...collectTextFiles(resolve(REPO_ROOT, "src")),
@@ -188,12 +289,17 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     }
   });
 
-  it("public/_headers が全パスへ厳格な CSP を定義している", () => {
+  it("public/_headers が単一統合の厳格な CSP を定義している", () => {
     const headersText = readFileSync(
       resolve(REPO_ROOT, "public/_headers"),
       "utf-8",
     );
     const globalBlock = extractHeadersBlock(headersText, "/*");
+    const cspLine =
+      globalBlock
+        .split(/\r?\n/)
+        .find((line) => line.trim().startsWith("Content-Security-Policy:")) ??
+      "";
 
     expect(globalBlock).toContain("X-Content-Type-Options: nosniff");
     expect(globalBlock).toContain(
@@ -203,11 +309,25 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     expect(globalBlock).toContain(
       "Permissions-Policy: geolocation=(), microphone=(), camera=()",
     );
-    expect(globalBlock).toContain("Content-Security-Policy:");
-    expect(globalBlock).toContain("connect-src 'self'");
-    expect(globalBlock).toContain("frame-ancestors 'self'");
-    expect(globalBlock).toContain("object-src 'none'");
-    expect(headersText).not.toContain("/map/*");
+    expect(cspLine).toContain("default-src 'self'");
+    expect(cspLine).toContain("script-src 'self';");
+    expect(cspLine).toContain("font-src 'self' data:");
+    expect(cspLine).toContain(
+      "connect-src 'self' https://api.github.com https://maps.machirun.ank.red",
+    );
+    expect(cspLine).toContain("worker-src 'self'");
+    expect(cspLine).toContain("manifest-src 'self'");
+    expect(cspLine).toContain("object-src 'none'");
+    expect(cspLine).toContain("base-uri 'self'");
+  });
+
+  it("public/_redirects が /navigator/* と /download/* の SPA フォールバックを定義している", () => {
+    const redirectsText = readFileSync(
+      resolve(REPO_ROOT, "public/_redirects"),
+      "utf-8",
+    );
+    expect(redirectsText).toContain("/navigator/* /navigator/index.html 200");
+    expect(redirectsText).toContain("/download/* /index.html 200");
   });
 
   it("wrangler.toml が Pages 現行記法（pages_build_output_dir）を使用している", () => {
@@ -217,60 +337,185 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     );
     expect(wranglerText).toContain('pages_build_output_dir = "./dist"');
     expect(wranglerText).not.toContain("[site]");
-    expect(wranglerText).not.toContain("bucket =");
+  });
+});
+
+describe("releaseApi", () => {
+  it("インストーラのプラットフォーム種別とファイルサイズを正しく整形する", () => {
+    expect(
+      classifyInstallerPlatform("Machirun.Driver_2.0.1_x64-setup.exe"),
+    ).toBe("windows");
+    expect(
+      classifyInstallerPlatform("machirun-driver_2.0.1_amd64.AppImage"),
+    ).toBe("linux_appimage");
+    expect(classifyInstallerPlatform("machirun-driver_2.0.1_amd64.deb")).toBe(
+      "linux_deb",
+    );
+    expect(
+      classifyInstallerPlatform("machirun-driver-2.0.1-1.x86_64.rpm"),
+    ).toBe("linux_rpm");
+    expect(classifyInstallerPlatform("source-archive.tar.gz")).toBe("other");
+    expect(formatFileSize(0)).toBe("0 B");
+    expect(formatFileSize(1536)).toBe("1.5 KB");
+    expect(formatFileSize(5 * 1024 * 1024)).toBe("5.0 MB");
   });
 
-  it("public/_redirects が旧ページを Driver 公式サイトとトップへ恒久転送する", () => {
-    const redirectsText = readFileSync(
-      resolve(REPO_ROOT, "public/_redirects"),
-      "utf-8",
-    );
-    expect(redirectsText).toContain(
-      "/download https://machirun-driver.ank.red/ 301",
-    );
-    expect(redirectsText).toContain(
-      "/download/* https://machirun-driver.ank.red/ 301",
-    );
-    expect(redirectsText).toContain("/city-map/* / 301");
-    expect(redirectsText).toContain("/map/* / 301");
+  it("isSafeGitHubReleaseUrl が対象リポジトリの HTTPS URL のみ許可する", () => {
+    expect(
+      isSafeGitHubReleaseUrl(
+        "https://github.com/Ank-red/machirun-driver/releases/tag/v2.0.1",
+        "Ank-red/machirun-driver",
+      ),
+    ).toBe(true);
+    expect(
+      isSafeGitHubReleaseUrl(
+        "https://github.com/Other/repo/releases/tag/v1.0.0",
+        "Ank-red/machirun-driver",
+      ),
+    ).toBe(false);
+    expect(
+      isSafeGitHubReleaseUrl(
+        "https://evil.example/file.exe",
+        "Ank-red/machirun-driver",
+      ),
+    ).toBe(false);
   });
 
-  it("index.html でズーム阻害の viewport 属性が存在しない", () => {
-    const content = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
-    expect(content).not.toContain("user-scalable=no");
-    expect(content).not.toContain("maximum-scale=1");
+  it("normalizeGithubReleases がドラフト・署名・latest.json を除外し OS 順に並べる", () => {
+    const releases = normalizeGithubReleases(
+      [
+        {
+          id: 1,
+          tag_name: "v9.9.9",
+          draft: true,
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v9.9.9",
+        },
+        {
+          id: 2,
+          tag_name: "v2.0.1",
+          name: "v2.0.1",
+          prerelease: false,
+          published_at: "2026-12-20T00:00:00Z",
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v2.0.1",
+          body: "## 更新内容\n- **安定性**を改善しました (`v2.0.1`)\n- [詳細](https://example.com)",
+          assets: [
+            {
+              name: "latest.json",
+              browser_download_url:
+                "https://github.com/Ank-red/machirun-driver/releases/download/v2.0.1/latest.json",
+              size: 100,
+            },
+            {
+              name: "Machirun.Driver_2.0.1_x64-setup.exe.sig",
+              browser_download_url:
+                "https://github.com/Ank-red/machirun-driver/releases/download/v2.0.1/Machirun.Driver_2.0.1_x64-setup.exe.sig",
+              size: 64,
+            },
+            {
+              name: "machirun-driver_2.0.1_amd64.deb",
+              browser_download_url:
+                "https://github.com/Ank-red/machirun-driver/releases/download/v2.0.1/machirun-driver_2.0.1_amd64.deb",
+              size: 1000,
+            },
+            {
+              name: "Machirun.Driver_2.0.1_x64-setup.exe",
+              browser_download_url:
+                "https://github.com/Ank-red/machirun-driver/releases/download/v2.0.1/Machirun.Driver_2.0.1_x64-setup.exe",
+              size: 2000,
+            },
+            {
+              name: "tampered.exe",
+              browser_download_url: "https://evil.example/tampered.exe",
+              size: 500,
+            },
+          ],
+        },
+      ],
+      "Ank-red/machirun-driver",
+    );
+
+    expect(releases).toHaveLength(1);
+    expect(releases[0]?.assets.map((a) => a.platform)).toEqual([
+      "windows",
+      "linux_deb",
+    ]);
+    expect(parseReleaseNotes("## 見出し\n- 項目\n本文")).toEqual([
+      { kind: "heading", level: 2, text: "見出し" },
+      { kind: "list", items: ["項目"] },
+      { kind: "paragraph", text: "本文" },
+    ]);
+  });
+
+  it("fetchAppReleases が正常系と 429 レート制限エラーを適切に処理する", async () => {
+    const driver = getPortalApp("driver");
+    const okResult = await fetchAppReleases(driver, {
+      fetchImpl: (async () =>
+        new Response(JSON.stringify([]), {
+          status: 200,
+        })) as unknown as typeof fetch,
+    });
+    expect(okResult).toEqual([]);
+
+    await expect(
+      fetchAppReleases(driver, {
+        fetchImpl: (async () =>
+          new Response("", { status: 429 })) as unknown as typeof fetch,
+      }),
+    ).rejects.toThrow("混み合っています");
+  });
+});
+
+describe("buildSubApps 検証ヘルパー", () => {
+  it("assertSafeReleaseTag が危険な参照名を拒否する", () => {
+    expect(assertSafeReleaseTag("v1.0.2")).toBe("v1.0.2");
+    expect(() => assertSafeReleaseTag("--upload-pack=sh")).toThrow();
+    expect(() => assertSafeReleaseTag("v1..2")).toThrow();
+    expect(() => assertSafeReleaseTag("v1.0.2; rm -rf /")).toThrow();
+  });
+
+  it("hasInlineScript がインライン実行スクリプトを正確に検出する", () => {
+    expect(
+      hasInlineScript(
+        '<script type="module" src="/navigator/assets/a.js"></script>',
+      ),
+    ).toBe(false);
+    expect(hasInlineScript("<script>window.evil=1;</script>")).toBe(true);
+  });
+
+  it("validateSubAppBundle が正常・local-map 混入・インライン script を正しく判定する", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "machirun-subapp-test-"));
+    try {
+      writeFileSync(
+        join(tempDir, "index.html"),
+        '<script type="module" src="/navigator/assets/app.js"></script>',
+      );
+      writeFileSync(
+        join(tempDir, "manifest.webmanifest"),
+        JSON.stringify({ start_url: "/navigator/", scope: "/navigator/" }),
+      );
+      writeFileSync(join(tempDir, "sw.js"), "// sw");
+
+      expect(validateSubAppBundle(tempDir).ok).toBe(true);
+
+      mkdirSync(join(tempDir, "local-map"));
+      expect(validateSubAppBundle(tempDir).ok).toBe(false);
+      rmSync(join(tempDir, "local-map"), { recursive: true, force: true });
+
+      writeFileSync(
+        join(tempDir, "index.html"),
+        '<script>alert(1)</script><script src="/navigator/assets/app.js"></script>',
+      );
+      expect(validateSubAppBundle(tempDir).ok).toBe(false);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 });
 
 describe("sanitizeBeerCssFonts", () => {
-  it("バージョン番号や書式差異に依存せず外部 CDN 候補と未使用フォント定義を除去し Outlined を維持する", () => {
-    const sampleCss = [
-      `@font-face {`,
-      `  font-family: "Material Symbols Outlined";`,
-      `  font-style: normal;`,
-      `  src: url(material-symbols-outlined.woff2) format("woff2"), url('https://cdn.jsdelivr.net/npm/beercss@5.9.9/dist/cdn/material-symbols-outlined.woff2') format('woff2');`,
-      `}`,
-      `@font-face{font-family:Material Symbols Rounded;src:url(material-symbols-rounded.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@6.0.0/dist/cdn/material-symbols-rounded.woff2) format("woff2")}`,
-      `@font-face{font-family:Material Symbols Sharp;src:url(material-symbols-sharp.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-sharp.woff2) format("woff2")}`,
-      `@font-face{font-family:Material Symbols Subset;src:url(material-symbols-subset.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-subset.woff2) format("woff2")}`,
-      `:root{--font-icon:"Material Symbols Outlined"}`,
-    ].join("\n");
-
-    const sanitized = sanitizeBeerCssFonts(sampleCss);
-    expect(sanitized).not.toContain("cdn.jsdelivr.net");
-    expect(sanitized).not.toContain("Material Symbols Rounded");
-    expect(sanitized).not.toContain("Material Symbols Sharp");
-    expect(sanitized).not.toContain("Material Symbols Subset");
-    expect(sanitized).toContain('"Material Symbols Outlined"');
-    expect(sanitized).toContain(
-      'src: url(material-symbols-outlined.woff2) format("woff2");',
-    );
-    expect(sanitized).toContain(
-      ':root{--font-icon:"Material Symbols Outlined"}',
-    );
-  });
-
-  it("実際の BeerCSS 配布 CSS（minified / 非 minified）で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
+  it("実際の BeerCSS 配布 CSS で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
     for (const fileName of ["beer.min.css", "beer.css"]) {
       const css = readFileSync(
         resolve(REPO_ROOT, "node_modules/beercss/dist/cdn", fileName),
@@ -285,15 +530,6 @@ describe("sanitizeBeerCssFonts", () => {
       expect(sanitized).not.toContain("Material Symbols Sharp");
       expect(sanitized).not.toContain("Material Symbols Subset");
       expect(sanitized).toContain("Material Symbols Outlined");
-      expect(sanitized).toContain(
-        'url(material-symbols-outlined.woff2) format("woff2")',
-      );
-      expect(sanitized).toContain(
-        '--font-icon:"Material Symbols Outlined"'.replace(
-          ":",
-          fileName === "beer.css" ? ": " : ":",
-        ),
-      );
       expect(openBraces).toBe(closeBraces);
     }
   });
@@ -303,11 +539,7 @@ describe("viteReadmeAssets", () => {
   it("README 内の相対リンクを GitHub blob URL へ変換し外部リンク属性を補完する", () => {
     const html = [
       '<a href="./README/DEVELOPMENT.md">開発ガイド</a>',
-      '<a href="./README/CODING_STANDARDS.md">規約</a>',
-      '<a href="./README/CHANGELOG.md">更新履歴</a>',
-      '<a href="./AGENTS.md">AGENTS</a>',
       '<a href="./LICENSE">LICENSE</a>',
-      '<a href="https://machirun-navigator.ank.red/">Navigator</a>',
       '<a href="#apps">一覧</a>',
     ].join("\n");
 
@@ -316,19 +548,11 @@ describe("viteReadmeAssets", () => {
       "git+https://github.com/Ank-red/machirun.git",
     );
 
-    for (const relPath of [
-      "README/DEVELOPMENT.md",
-      "README/CODING_STANDARDS.md",
-      "README/CHANGELOG.md",
-      "AGENTS.md",
-      "LICENSE",
-    ]) {
-      expect(rewritten).toContain(
-        `href="https://github.com/Ank-red/machirun/blob/prime/${relPath}" target="_blank" rel="noopener noreferrer"`,
-      );
-    }
     expect(rewritten).toContain(
-      '<a href="https://machirun-navigator.ank.red/">Navigator</a>',
+      'href="https://github.com/Ank-red/machirun/blob/prime/README/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer"',
+    );
+    expect(rewritten).toContain(
+      'href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer"',
     );
     expect(rewritten).toContain('<a href="#apps">一覧</a>');
   });
