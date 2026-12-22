@@ -1,5 +1,6 @@
-/** Vite ビルド設定およびアプリメタ・README 注入・BeerCSS フォント最適化プラグイン構成 */
-import { resolve } from "node:path";
+/** Vite ビルド設定およびアプリメタ・README 注入・ダウンロード静的 HTML 生成・BeerCSS フォント最適化プラグイン構成 */
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { createAppDefines, extractAppMeta } from "@ankred/toolkit-dev/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
@@ -9,7 +10,12 @@ import {
   patchReadmeDefines,
   readmeAssetsPlugin,
 } from "./scripts/viteReadmeAssets.ts";
-import { escapeHtmlAttr } from "./src/core/portalMeta.ts";
+import {
+  MACHIRUN_PORTAL_APPS,
+  PORTAL_ORIGIN,
+  applyDownloadMetaToHtml,
+  escapeHtmlAttr,
+} from "./src/core/portalMeta.ts";
 
 /** BeerCSS の配布 CSS（minified / 非 minified）を示すモジュールパス判定パターン */
 const BEER_CSS_MODULE_PATTERN =
@@ -48,6 +54,7 @@ export default defineConfig(() => {
   const appMeta: Record<string, string> = {
     ...extractAppMeta(packageJson),
   };
+  const outDir = resolve(import.meta.dirname, "dist");
 
   return {
     root: import.meta.dirname,
@@ -76,14 +83,15 @@ export default defineConfig(() => {
             ),
         },
       },
+      createDownloadEntriesPlugin(outDir, appMeta),
       svelte(),
     ],
     build: {
-      outDir: resolve(import.meta.dirname, "dist"),
+      outDir,
       emptyOutDir: true,
       rollupOptions: {
         input: {
-          passenger: resolve(import.meta.dirname, "index.html"),
+          portal: resolve(import.meta.dirname, "index.html"),
         },
         output: {
           entryFileNames: "assets/[name].[hash].js",
@@ -97,9 +105,6 @@ export default defineConfig(() => {
 
 /**
  * Vite のモジュール ID が BeerCSS の配布 CSS かどうかを判定する。
- *
- * @param id Vite モジュール ID（OS 区切り文字差異とクエリ文字列を正規化して判定）
- * @returns BeerCSS の配布 CSS の場合は true
  */
 function isBeerCssModule(id: string): boolean {
   const pathOnly = id.split("?", 1)[0] ?? "";
@@ -108,8 +113,6 @@ function isBeerCssModule(id: string): boolean {
 
 /**
  * BeerCSS の CSS 読み込み前に外部 CDN フォールバックと未使用フォントを除去する Vite プラグインを生成する。
- *
- * @returns `enforce: "pre"` の Vite プラグイン
  */
 function createBeerCssFontSanitizerPlugin(): Plugin {
   return {
@@ -124,6 +127,38 @@ function createBeerCssFontSanitizerPlugin(): Plugin {
         return null;
       }
       return { code: transformed, map: null };
+    },
+  };
+}
+
+/**
+ * ビルド完了後に `dist/download/<app>/index.html` の静的エントリ HTML（アプリ別 title / description / OGP）を生成する。
+ */
+function createDownloadEntriesPlugin(
+  outDir: string,
+  appMeta: Record<string, string>,
+): Plugin {
+  return {
+    name: "machirun-download-static-entries",
+    apply: "build",
+    closeBundle() {
+      const indexPath = resolve(outDir, "index.html");
+      const baseHtml = readFileSync(indexPath, "utf-8");
+      const origin = (appMeta.APP_HOMEPAGE || PORTAL_ORIGIN).replace(
+        /\/+$/,
+        "",
+      );
+      const siteName = appMeta.APP_TITLE || "Machirun";
+
+      for (const app of MACHIRUN_PORTAL_APPS) {
+        const targetPath = resolve(outDir, "download", app.id, "index.html");
+        mkdirSync(dirname(targetPath), { recursive: true });
+        writeFileSync(
+          targetPath,
+          applyDownloadMetaToHtml(baseHtml, app, { origin, siteName }),
+          "utf-8",
+        );
+      }
     },
   };
 }
