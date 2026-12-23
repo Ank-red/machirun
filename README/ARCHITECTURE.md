@@ -5,13 +5,13 @@
 ## 1. 戦区サマリー & レイヤー別モジュール一覧
 
 - 解析対象モジュール数: **11**
-- 総行数: **1,949** 行
+- 総行数: **2,006** 行
 - 800 行超ファイル数: **0**
 - doc 未記載の公開要素数: **0**
 
 | レイヤー     | ファイル                             | 行数 | 要約                                                                                                                 |
 | :----------- | :----------------------------------- | ---: | :------------------------------------------------------------------------------------------------------------------- |
-| `scripts`    | `scripts/buildSubApps.ts`            |  278 | サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/` へ統合するスクリプト |
+| `scripts`    | `scripts/buildSubApps.ts`            |  335 | サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/` へ統合するスクリプト |
 | `scripts`    | `scripts/viteReadmeAssets.ts`        |  233 | Vite ビルド時に README 内ローカル画像パスおよび相対リンクを解決する補助                                              |
 | `src`        | `src/app.d.ts`                       |    7 | Svelte / Vite / BeerCSS / toolkit-dev のグローバル型参照宣言                                                         |
 | `src/core`   | `src/core/portalMeta.ts`             |  302 | ポータル共通の公開アプリ定義・ルーティング解決・OGP 生成・URL/HTML 安全ユーティリティ                                |
@@ -81,6 +81,7 @@ flowchart LR
 | `function` | `export function assertSafeReleaseTag(ref: string): string`                                                        | `scripts/buildSubApps.ts`     | リリースタグ／ブランチ名が安全な文字列かを検証する。                                                |
 | `function` | `export function hasInlineScript(html: string): boolean`                                                           | `scripts/buildSubApps.ts`     | HTML 内に実行可能なインライン `<script>`（`src` 属性なし）が含まれているかを判定する。              |
 | `function` | `export function validateSubAppBundle( bundleDir: string, ): SubAppValidationResult`                               | `scripts/buildSubApps.ts`     | `dist/navigator/` のビルド成果物が公開要件および CSP 整合を満たしているかを検証する。               |
+| `function` | `export function validatePortalHtmlBundle( distDir: string, ): SubAppValidationResult`                             | `scripts/buildSubApps.ts`     | ポータル本体のビルド後 HTML（`dist/index.html` および `dist/download/<app>/index.html`）に          |
 | `function` | `export function rewriteReadmeHtmlLinks( html: string, repositoryUrl: string, branch: string = "prime", ): string` | `scripts/viteReadmeAssets.ts` | README 変換済み HTML 内の相対ドキュメントリンク（`./README/*.md`、`./AGENTS.md`、`./LICENSE` 等）を |
 | `function` | `export function readmeAssetsPlugin(projectRoot: string): Plugin`                                                  | `scripts/viteReadmeAssets.ts` | `README/img/` 配下の画像ファイルを開発サーバー・プレビューサーバーで配信し、                        |
 | `function` | `export function resolvePortalAppById(id: string): PortalAppEntry \| null`                                         | `src/core/portalMeta.ts`      | アプリ ID が公開定義に存在するか判定し、該当エントリを返す。                                        |

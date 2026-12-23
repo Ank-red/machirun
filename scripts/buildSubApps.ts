@@ -1,5 +1,12 @@
 /** サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/` へ統合するスクリプト */
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -138,6 +145,47 @@ export function validateSubAppBundle(
 }
 
 /**
+ * ポータル本体のビルド後 HTML（`dist/index.html` および `dist/download/<app>/index.html`）に
+ * インライン `<script>` が混入していないことを検証する。
+ *
+ * @param distDir ポータル全体のビルド出力ディレクトリ（例: `dist`）
+ * @returns 検証結果オブジェクト
+ */
+export function validatePortalHtmlBundle(
+  distDir: string,
+): SubAppValidationResult {
+  const errors: string[] = [];
+  const targets: string[] = ["index.html"];
+
+  const downloadDir = join(distDir, "download");
+  if (existsSync(downloadDir)) {
+    for (const entry of readdirSync(downloadDir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        targets.push(join("download", entry.name, "index.html"));
+      }
+    }
+  } else {
+    errors.push("download/ 出力ディレクトリが見つかりません。");
+  }
+
+  for (const relPath of targets) {
+    const htmlPath = join(distDir, relPath);
+    if (!existsSync(htmlPath)) {
+      errors.push(`必須 HTML ファイルが見つかりません: ${relPath}`);
+      continue;
+    }
+    const html = readFileSync(htmlPath, "utf-8");
+    if (hasInlineScript(html)) {
+      errors.push(
+        `dist/${relPath.replaceAll("\\", "/")} にインラインスクリプトが含まれています（CSP script-src 'self' 違反）。`,
+      );
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+/**
  * GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグを取得する。
  */
 async function resolveLatestNavigatorTag(): Promise<string> {
@@ -251,6 +299,15 @@ async function buildSubApps(): Promise<void> {
     rmSync(join(targetDir, "local-map"), { recursive: true, force: true });
   } finally {
     rmSync(tempRoot, { recursive: true, force: true });
+  }
+
+  const portalValidation = validatePortalHtmlBundle(
+    resolve(projectRoot, "dist"),
+  );
+  if (!portalValidation.ok) {
+    throw new Error(
+      `dist/ のポータル HTML 検証に失敗しました:\n- ${portalValidation.errors.join("\n- ")}`,
+    );
   }
 
   const validation = validateSubAppBundle(targetDir);

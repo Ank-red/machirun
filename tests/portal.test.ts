@@ -14,6 +14,7 @@ import { extname, join, resolve } from "node:path";
 import {
   assertSafeReleaseTag,
   hasInlineScript,
+  validatePortalHtmlBundle,
   validateSubAppBundle,
 } from "../scripts/buildSubApps.ts";
 import {
@@ -57,6 +58,25 @@ const EXCLUDED_NAME_PATTERN = new RegExp(
   Buffer.from("YmVsdWdh", "base64").toString("utf-8"),
   "i",
 );
+
+/** `Content-Security-Policy` ヘッダ行をディレクティブ名ごとのトークン配列へ分解する */
+function parseCspDirectives(cspLine: string): Map<string, string[]> {
+  const rawValue = cspLine.replace(/^\s*Content-Security-Policy:\s*/i, "");
+  const directives = new Map<string, string[]>();
+  for (const segment of rawValue.split(";")) {
+    const trimmed = segment.trim();
+    if (!trimmed) {
+      continue;
+    }
+    const tokens = trimmed.split(/\s+/);
+    const name = tokens[0]?.toLowerCase() ?? "";
+    if (!name) {
+      continue;
+    }
+    directives.set(name, tokens.slice(1));
+  }
+  return directives;
+}
 
 /** `_headers` ファイルから指定パスのブロック本文を抽出する */
 function extractHeadersBlock(content: string, routePrefix: string): string {
@@ -315,6 +335,7 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
         .split(/\r?\n/)
         .find((line) => line.trim().startsWith("Content-Security-Policy:")) ??
       "";
+    const directives = parseCspDirectives(cspLine);
 
     expect(globalBlock).toContain("X-Content-Type-Options: nosniff");
     expect(globalBlock).toContain(
@@ -324,16 +345,43 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     expect(globalBlock).toContain(
       "Permissions-Policy: geolocation=(), microphone=(), camera=()",
     );
-    expect(cspLine).toContain("default-src 'self'");
-    expect(cspLine).toContain("script-src 'self';");
-    expect(cspLine).toContain("font-src 'self' data:");
-    expect(cspLine).toContain(
-      "connect-src 'self' https://api.github.com https://maps.machirun.ank.red",
-    );
-    expect(cspLine).toContain("worker-src 'self'");
-    expect(cspLine).toContain("manifest-src 'self'");
-    expect(cspLine).toContain("object-src 'none'");
-    expect(cspLine).toContain("base-uri 'self'");
+
+    expect(directives.get("default-src")).toEqual(["'self'"]);
+    expect(directives.get("script-src")).toEqual(["'self'"]);
+    expect(directives.get("script-src")).not.toContain("'unsafe-inline'");
+    expect(directives.get("script-src")).not.toContain("'unsafe-eval'");
+    expect(directives.get("script-src")).not.toContain("*");
+    expect(directives.get("style-src")).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(directives.get("img-src")).toEqual([
+      "'self'",
+      "data:",
+      "blob:",
+      "https://maps.machirun.ank.red",
+    ]);
+    expect(directives.get("font-src")).toEqual(["'self'", "data:"]);
+    expect(directives.get("connect-src")).toEqual([
+      "'self'",
+      "https://api.github.com",
+      "https://maps.machirun.ank.red",
+    ]);
+    expect(directives.get("worker-src")).toEqual(["'self'"]);
+    expect(directives.get("manifest-src")).toEqual(["'self'"]);
+    expect(directives.get("frame-ancestors")).toEqual(["'self'"]);
+    expect(directives.get("base-uri")).toEqual(["'self'"]);
+    expect(directives.get("object-src")).toEqual(["'none'"]);
+
+    for (const [name, values] of directives) {
+      expect(values.some((token) => token.includes("*"))).toBe(false);
+      if (name !== "style-src") {
+        expect(values).not.toContain("'unsafe-inline'");
+      }
+      expect(values).not.toContain("'unsafe-eval'");
+    }
+  });
+
+  it("ソース index.html にインラインスクリプトが存在しない", () => {
+    const html = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
+    expect(hasInlineScript(html)).toBe(false);
   });
 
   it("public/_redirects が /navigator/* と /download/* の SPA フォールバックを定義している", () => {
@@ -526,6 +574,50 @@ describe("buildSubApps 検証ヘルパー", () => {
     } finally {
       rmSync(tempDir, { recursive: true, force: true });
     }
+  });
+
+  it("validatePortalHtmlBundle が dist/index.html と download/*/index.html のインライン script を検知する", () => {
+    const tempDir = mkdtempSync(join(tmpdir(), "machirun-portal-html-test-"));
+    try {
+      mkdirSync(join(tempDir, "download", "driver"), { recursive: true });
+      writeFileSync(
+        join(tempDir, "index.html"),
+        '<script type="module" src="/assets/portal.js"></script>',
+      );
+      writeFileSync(
+        join(tempDir, "download", "driver", "index.html"),
+        '<script type="module" src="/assets/portal.js"></script>',
+      );
+      expect(validatePortalHtmlBundle(tempDir).ok).toBe(true);
+
+      writeFileSync(
+        join(tempDir, "download", "driver", "index.html"),
+        "<script>window.bad = true;</script>",
+      );
+      expect(validatePortalHtmlBundle(tempDir).ok).toBe(false);
+    } finally {
+      rmSync(tempDir, { recursive: true, force: true });
+    }
+  });
+
+  it("ビルド済み dist/ の全 HTML にインライン script がなく local-map も混入していない", () => {
+    const distDir = resolve(REPO_ROOT, "dist");
+    if (!existsSync(distDir)) {
+      return;
+    }
+
+    expect(validatePortalHtmlBundle(distDir).ok).toBe(true);
+    for (const app of MACHIRUN_PORTAL_APPS) {
+      const downloadHtmlPath = join(distDir, "download", app.id, "index.html");
+      expect(existsSync(downloadHtmlPath)).toBe(true);
+      expect(hasInlineScript(readFileSync(downloadHtmlPath, "utf-8"))).toBe(
+        false,
+      );
+    }
+
+    const navigatorDir = join(distDir, "navigator");
+    expect(existsSync(join(navigatorDir, "local-map"))).toBe(false);
+    expect(validateSubAppBundle(navigatorDir).ok).toBe(true);
   });
 });
 
