@@ -12,7 +12,7 @@
 
 ※単体リポジトリのみを開いており `../ankred-handler-one/` が存在しない場合は、本ファイルと [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) に従って作業すること。
 
-## 2. プロジェクト概要・進行教義・固有ドキュメント
+## 2. プロジェクト概要・開発運用
 
 **Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータル（`https://machirun.ank.red/`、Bun + Vite + Svelte 5 + BeerCSS + Cloudflare Pages）であり、以下を単一ドメインに集約する。
 
@@ -29,9 +29,9 @@
 - 更新履歴: [`README/CHANGELOG.md`](./README/CHANGELOG.md)
 - ライセンス: [GNU General Public License v3.0 (`GPL-3.0-only`)](./LICENSE)
 
-### ブランチ・Worktree・PR 運用原則
+### ブランチ・PR・コミット運用
 
-- **`develop` 統合運用（`prime` 直 push 禁止）**: `prime` ブランチへの直接コミット／直接 push を禁止する。開発・修正は `develop` ブランチへ集約し、全検証ゲート通過後に `develop` → `prime` の Pull Request を発行する。
+- **`develop` 統合運用（`prime` 直 push 禁止）**: `prime` ブランチへの直接コミット／直接 push を禁止する。開発・修正は `develop` ブランチへ集約し、全検証ゲート通過後に `develop` → `prime` の Pull Request を発行する（Web ポータルのため `prime` 前進保守のみとし、LTS ブランチは設けない）。
 - **平易な日本語コミット規約**: 接頭辞は `Add:` / `Change:` / `Fix:` / `Remove:` / `Dev:` の 5 種のみとし、前 4 種の 1 行目には関数名・ファイル名・技術専門用語を書かず、使う人から見た変化を平易な日本語で記述する。
 
 ## 3. リポジトリ固有の境界制約・不変条件
@@ -49,3 +49,4 @@
 - 型・Svelte・フォーマットチェック: `bun run check`
 - ユニットテスト: `bun test`
 - 統合ビルド確認: `bun run build`（`dist/navigator/` の必須ファイルおよび `local-map` 非混入検証含む）
+- UI 変更時: 開発／プレビューサーバーを起動し、`chrome-devtools` MCP で PC 幅（`1280×800`）・モバイル幅（`390×844`）・ライト／ダークテーマ・コンソールエラー 0 件を実測確認する（確認後はサーバープロセスを停止する）。
