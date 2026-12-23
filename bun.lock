@@ -6,11 +6,12 @@
       "name": "machirun",
       "dependencies": {
         "@fontsource-variable/noto-sans-jp": "^5.3.2",
+        "@fontsource/monaspace-neon": "^5.3.1",
         "beercss": "^5.0.3",
         "material-dynamic-colors": "^1.2.0",
       },
       "devDependencies": {
-        "@ankred/toolkit-dev": "^1.3.0",
+        "@ankred/toolkit-dev": "^1.4.0",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
         "@tsconfig/svelte": "^5.0.9",
         "@types/bun": "^1.5.0",
@@ -25,7 +26,7 @@
     },
   },
   "packages": {
-    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@1.3.0", "", { "bin": { "ank-dev": "cli.ts", "ank-context": "src/context.ts", "ank-release": "src/release.ts", "toolkit-dev": "cli.ts", "ank-changelog": "src/changelog.ts", "ank-ci-release": "src/ciRelease.ts", "ank-architecture": "src/architecture.ts", "ank-release-notes": "src/releaseNotes.ts" } }, "sha512-vM+HP6espkOOMLdlZ2n2WcWQ6GTJLLA8+cvpAjvCY5jb4OVhi8hta24q8TYwkZucZ/HNMcyRpuP58TQlaFGipQ=="],
+    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@1.4.0", "", { "bin": { "ank-dev": "cli.ts", "ank-context": "src/context.ts", "ank-release": "src/release.ts", "toolkit-dev": "cli.ts", "ank-changelog": "src/changelog.ts", "ank-ci-release": "src/ciRelease.ts", "ank-architecture": "src/architecture.ts", "ank-release-notes": "src/releaseNotes.ts" } }, "sha512-ouTVO6EMgklzzog/c3RrZLLuvMWjs4QZOtiOHVhwEstGV4pmA5qdnCL0VxEAehmZIlRNt6GIF2ImJ3/iIy/RVA=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 
@@ -102,6 +103,8 @@
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
     "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@5.3.2", "", {}, "sha512-cTSTDvPrhRmsn1Ks55chkQ364Tem6a0MVrFhgscMPf62CP6+vK27s3mLSZMyB0hwte7HafZ+g1EBtltPZGaJIA=="],
+
+    "@fontsource/monaspace-neon": ["@fontsource/monaspace-neon@5.3.1", "", {}, "sha512-hAXa4sNc/E7x211xPB1TaOGUn15CTzGH4aLa2Q0KpnjLRHqxZEZHXaXoRthcLAlVCb/gdQcKbcvRdTWhSz2fmw=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

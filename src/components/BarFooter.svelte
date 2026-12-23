@@ -10,7 +10,7 @@
 
 <footer class="surface-container-low center-align padding">
   <p class="small-text no-margin">
-    <b>{__APP_TITLE__} v{__APP_VERSION__}</b>
+    <b>{__APP_TITLE__} <span class="mono">v{__APP_VERSION__}</span></b>
     / License: <code>{LICENSE_ID}</code>
   </p>
   <p class="small-text no-margin">{COPYLEFT_NOTICE}</p>

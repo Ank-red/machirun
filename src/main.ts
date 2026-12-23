@@ -1,5 +1,7 @@
 /** テーマ・ルーター初期化と Svelte ルートアプリの `<body>` 直下マウントを行う起動エントリー */
 import "@fontsource-variable/noto-sans-jp";
+import "@fontsource/monaspace-neon";
+import "@fontsource/monaspace-neon/700.css";
 import "beercss";
 import "material-dynamic-colors";
 import "./app.css";

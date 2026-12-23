@@ -159,7 +159,7 @@
     </a>
   {:else}
     <p class="portal-release-meta">
-      <span class="chip no-margin">{release.tagName}</span>
+      <span class="chip no-margin mono">{release.tagName}</span>
       {#if release.prerelease}
         <span class="chip no-margin">プレリリース</span>
       {:else}
@@ -167,7 +167,9 @@
       {/if}
       {#if release.publishedAt}
         <span class="small-text">
-          公開日: {formatReleaseDate(release.publishedAt)}
+          公開日: <span class="mono"
+            >{formatReleaseDate(release.publishedAt)}</span
+          >
         </span>
       {/if}
       <a
@@ -197,7 +199,9 @@
                   {INSTALLER_PLATFORM_SPECS[asset.platform].detail}
                 </span>
                 <span class="small-text portal-asset-name">
-                  {asset.name}（{formatFileSize(asset.sizeBytes)}）
+                  <span class="mono">{asset.name}</span>（<span class="mono"
+                    >{formatFileSize(asset.sizeBytes)}</span
+                  >）
                 </span>
               </span>
             </span>
@@ -221,7 +225,7 @@
         aria-labelledby="download-notes-heading"
       >
         <h3 id="download-notes-heading" class="h6 small">
-          {release.tagName} の更新内容
+          <span class="mono">{release.tagName}</span> の更新内容
         </h3>
         {#each release.noteBlocks as block, idx (`${release.id}-${idx}`)}
           {#if block.kind === "heading"}
@@ -267,13 +271,15 @@
         {#each downloadState.olderReleases as prev (prev.id)}
           <li class="portal-history-item">
             <span>
-              <strong>{prev.tagName}</strong>
+              <strong class="mono">{prev.tagName}</strong>
               {#if prev.prerelease}
                 <span class="small-text">（プレリリース）</span>
               {/if}
               {#if prev.publishedAt}
                 <span class="small-text">
-                  — {formatReleaseDate(prev.publishedAt)}
+                  — <span class="mono"
+                    >{formatReleaseDate(prev.publishedAt)}</span
+                  >
                 </span>
               {/if}
             </span>

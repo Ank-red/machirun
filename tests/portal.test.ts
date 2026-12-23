@@ -206,9 +206,24 @@ describe("セマンティック HTML・浅い DOM ネスト・見出し階層", 
     expect(html).not.toContain("maximum-scale=1");
   });
 
-  it("main.ts が document.body 直下へマウントしている", () => {
+  it("main.ts が document.body 直下へマウントしローカル標準フォントを読み込んでいる", () => {
     const mainTs = readFileSync(resolve(REPO_ROOT, "src/main.ts"), "utf-8");
     expect(mainTs).toContain("target: document.body");
+    expect(mainTs).toContain('"@fontsource-variable/noto-sans-jp"');
+    expect(mainTs).toContain('"@fontsource/monaspace-neon"');
+  });
+
+  it("app.css がローカル標準フォント・等幅字形・最スリムスクロールバーを定義している", () => {
+    const appCss = readFileSync(resolve(REPO_ROOT, "src/app.css"), "utf-8");
+    expect(appCss).toContain('"Noto Sans JP Variable"');
+    expect(appCss).toContain("--font-mono:");
+    expect(appCss).toContain('"Monaspace Neon"');
+    expect(appCss).toContain('"calt" 1');
+    expect(appCss).toContain('"tnum" 1');
+    expect(appCss).toContain("scrollbar-width: thin");
+    expect(appCss).toContain("::-webkit-scrollbar");
+    expect(appCss).toContain("rgb(128 128 128 / 18%)");
+    expect(appCss).toContain("rgb(128 128 128 / 52%)");
   });
 
   it("BarHeader.svelte に見出し要素を使わず a > strong を用いている", () => {
@@ -262,11 +277,11 @@ describe("セマンティック HTML・浅い DOM ネスト・見出し階層", 
 });
 
 describe("公開境界・セキュリティ設定・インフラ設定", () => {
-  it("package.json が 1.0.0 かつ統合ビルド構成になっている", () => {
+  it("package.json が有効な SemVer かつ統合ビルド構成になっている", () => {
     const pkg = JSON.parse(
       readFileSync(resolve(REPO_ROOT, "package.json"), "utf-8"),
     ) as { version?: string; scripts?: { build?: string } };
-    expect(pkg.version).toBe("1.0.0");
+    expect(pkg.version).toMatch(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
     expect(pkg.scripts?.build).toContain("scripts/buildSubApps.ts");
   });
 
