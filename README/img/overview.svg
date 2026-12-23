@@ -6,37 +6,37 @@
 
   <!-- Machirun Navigator -->
   <rect x="24" y="96" width="292" height="196" rx="12" fill="#1e222b" stroke="#60a5fa" stroke-width="2" />
-  <rect x="148" y="116" width="44" height="28" rx="6" fill="#00497d" stroke="#96ccff" stroke-width="1.5" />
+  <rect x="148" y="116" width="44" height="28" rx="6" fill="#0078b2" stroke="#85cff8" stroke-width="1.5" />
   <path d="M161 136 L167 123 L173 131 L179 123 L181 136" fill="none" stroke="#dbeafe" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-  <text x="170" y="168" fill="#96ccff" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Navigator</text>
+  <text x="170" y="168" fill="#85cff8" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Navigator</text>
   <text x="170" y="192" fill="#e5e7eb" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="12" text-anchor="middle">路線・停留所・施設の地図と経路案内</text>
   <text x="170" y="213" fill="#9ca3af" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">Web / PWA 版・デスクトップ版を提供</text>
   <rect x="64" y="230" width="212" height="22" rx="11" fill="#003258" />
-  <text x="170" y="245" fill="#96ccff" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/navigator/</text>
+  <text x="170" y="245" fill="#85cff8" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/navigator/</text>
   <rect x="44" y="258" width="252" height="22" rx="11" fill="#172554" />
   <text x="170" y="273" fill="#bfdbfe" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="10.5" text-anchor="middle">machirun.ank.red/download/navigator/</text>
 
   <!-- Machirun Driver -->
   <rect x="334" y="96" width="292" height="196" rx="12" fill="#1e222b" stroke="#4ade80" stroke-width="2" />
-  <rect x="458" y="116" width="44" height="28" rx="6" fill="#005313" stroke="#86d98a" stroke-width="1.5" />
-  <rect x="466" y="122" width="28" height="10" rx="2" fill="#86d98a" />
+  <rect x="458" y="116" width="44" height="28" rx="6" fill="#40804b" stroke="#a2d6a8" stroke-width="1.5" />
+  <rect x="466" y="122" width="28" height="10" rx="2" fill="#a2d6a8" />
   <circle cx="469" cy="138" r="2.2" fill="#dcfce7" />
   <circle cx="491" cy="138" r="2.2" fill="#dcfce7" />
-  <text x="480" y="168" fill="#86d98a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Driver</text>
+  <text x="480" y="168" fill="#a2d6a8" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Driver</text>
   <text x="480" y="192" fill="#e5e7eb" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="12" text-anchor="middle">ダイヤ取込・LCD 同期・音声・VR 連携</text>
   <text x="480" y="213" fill="#9ca3af" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">Windows / Linux 向け運転手車載器</text>
   <rect x="364" y="242" width="232" height="26" rx="13" fill="#052e16" />
-  <text x="480" y="259" fill="#86d98a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/download/driver/</text>
+  <text x="480" y="259" fill="#a2d6a8" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/download/driver/</text>
 
   <!-- Machirun Explorer -->
-  <rect x="644" y="96" width="292" height="196" rx="12" fill="#1e222b" stroke="#9ccc65" stroke-width="2" />
-  <rect x="768" y="116" width="44" height="28" rx="6" fill="#1e3700" stroke="#b5d98a" stroke-width="1.5" />
-  <path d="M781 124 H799 M781 130 H799 M781 136 H792" fill="none" stroke="#dcedc8" stroke-width="1.8" stroke-linecap="round" />
-  <text x="790" y="168" fill="#b5d98a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Explorer</text>
+  <rect x="644" y="96" width="292" height="196" rx="12" fill="#1e222b" stroke="#baba55" stroke-width="2" />
+  <rect x="768" y="116" width="44" height="28" rx="6" fill="#80801f" stroke="#d4d47a" stroke-width="1.5" />
+  <path d="M781 124 H799 M781 130 H799 M781 136 H792" fill="none" stroke="#f5f5dc" stroke-width="1.8" stroke-linecap="round" />
+  <text x="790" y="168" fill="#d4d47a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="16" font-weight="700" text-anchor="middle">Machirun Explorer</text>
   <text x="790" y="192" fill="#e5e7eb" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="12" text-anchor="middle">調査写真の整理・PDF 報告書・出力</text>
   <text x="790" y="213" fill="#9ca3af" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">Windows / Linux 向け現地調査アプリ</text>
-  <rect x="668" y="242" width="244" height="26" rx="13" fill="#1e3700" />
-  <text x="790" y="259" fill="#b5d98a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/download/explorer/</text>
+  <rect x="668" y="242" width="244" height="26" rx="13" fill="#3a3a0e" />
+  <text x="790" y="259" fill="#d4d47a" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11" text-anchor="middle">machirun.ank.red/download/explorer/</text>
 
   <text x="480" y="328" fill="#9ca3af" font-family="system-ui, -apple-system, 'Noto Sans JP', sans-serif" font-size="11.5" text-anchor="middle">単一ドメイン統合配信（Cloudflare Pages）— バスロケ機能は将来 Machirun Navigator へ統合予定</text>
 </svg>

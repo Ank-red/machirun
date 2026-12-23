@@ -153,9 +153,12 @@ describe("ポータル定数・ルーティング・OGP 生成", () => {
     const explorer = getPortalApp("explorer");
 
     expect(navigator.icon).toBe("map");
-    expect(navigator.wordmark.lightColor).toBe("#00497d");
-    expect(driver.wordmark.lightColor).toBe("#005313");
-    expect(explorer.wordmark.lightColor).toBe("#1e3700");
+    expect(navigator.wordmark.lightColor).toBe("#0078b2");
+    expect(navigator.wordmark.darkColor).toBe("#85cff8");
+    expect(driver.wordmark.lightColor).toBe("#40804b");
+    expect(driver.wordmark.darkColor).toBe("#a2d6a8");
+    expect(explorer.wordmark.lightColor).toBe("#80801f");
+    expect(explorer.wordmark.darkColor).toBe("#d4d47a");
 
     for (const app of MACHIRUN_PORTAL_APPS) {
       expect(isSafeHttpsUrl(app.repoUrl)).toBe(true);
