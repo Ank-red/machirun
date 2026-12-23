@@ -2,7 +2,7 @@
   "name": "machirun",
   "appTitle": "Machirun",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "VRChatワールド「町林市 - ドライブ＆フライト」向けの交通・地図・現地調査ポータル",
   "author": {
