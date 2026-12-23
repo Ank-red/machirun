@@ -28,8 +28,8 @@ export const MACHIRUN_PORTAL_APPS: readonly PortalAppEntry[] = [
       fileStem: "Navigator",
       cropWidth: 1428,
       cropHeight: 196,
-      lightColor: "#00497d",
-      darkColor: "#96ccff",
+      lightColor: "#0078b2",
+      darkColor: "#85cff8",
     },
     primaryLink: {
       label: "Web 版マップを開く",
@@ -74,8 +74,8 @@ export const MACHIRUN_PORTAL_APPS: readonly PortalAppEntry[] = [
       fileStem: "Driver",
       cropWidth: 1220,
       cropHeight: 196,
-      lightColor: "#005313",
-      darkColor: "#86d98a",
+      lightColor: "#40804b",
+      darkColor: "#a2d6a8",
     },
     primaryLink: {
       label: "ダウンロード",
@@ -119,8 +119,8 @@ export const MACHIRUN_PORTAL_APPS: readonly PortalAppEntry[] = [
       fileStem: "Explorer",
       cropWidth: 1332,
       cropHeight: 196,
-      lightColor: "#1e3700",
-      darkColor: "#b5d98a",
+      lightColor: "#80801f",
+      darkColor: "#d4d47a",
     },
     primaryLink: {
       label: "ダウンロード",

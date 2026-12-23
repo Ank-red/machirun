@@ -5,7 +5,7 @@ import type { ThemeMode } from "../core/types.ts";
 const THEME_STORAGE_KEY = "machirun-theme-mode";
 
 /** Machirun ブランドカラー（Material Dynamic Colors シード） */
-const BRAND_THEME_SEED = "#106f10";
+const BRAND_THEME_SEED = "#40804b";
 
 /**
  * localStorage から保存済みテーマモードを安全に読み取る。
