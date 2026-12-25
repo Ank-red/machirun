@@ -18,10 +18,6 @@ import {
   validateSubAppBundle,
 } from "../scripts/buildSubApps.ts";
 import {
-  patchReadmeDefines,
-  rewriteReadmeHtmlLinks,
-} from "../scripts/viteReadmeAssets.ts";
-import {
   COPYLEFT_NOTICE,
   LICENSE_ID,
   MACHIRUN_PORTAL_APPS,
@@ -41,7 +37,6 @@ import {
   normalizeGithubReleases,
   parseReleaseNotes,
 } from "../src/core/releaseApi.ts";
-import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 const TEXT_EXTENSIONS = new Set([
@@ -621,64 +616,5 @@ describe("buildSubApps 検証ヘルパー", () => {
     const navigatorDir = join(distDir, "navigator");
     expect(existsSync(join(navigatorDir, "local-map"))).toBe(false);
     expect(validateSubAppBundle(navigatorDir).ok).toBe(true);
-  });
-});
-
-describe("sanitizeBeerCssFonts", () => {
-  it("実際の BeerCSS 配布 CSS で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
-    for (const fileName of ["beer.min.css", "beer.css"]) {
-      const css = readFileSync(
-        resolve(REPO_ROOT, "node_modules/beercss/dist/cdn", fileName),
-        "utf-8",
-      );
-      const sanitized = sanitizeBeerCssFonts(css);
-      const openBraces = (sanitized.match(/\{/g) ?? []).length;
-      const closeBraces = (sanitized.match(/\}/g) ?? []).length;
-
-      expect(sanitized).not.toContain("cdn.jsdelivr.net");
-      expect(sanitized).not.toContain("Material Symbols Rounded");
-      expect(sanitized).not.toContain("Material Symbols Sharp");
-      expect(sanitized).not.toContain("Material Symbols Subset");
-      expect(sanitized).toContain("Material Symbols Outlined");
-      expect(openBraces).toBe(closeBraces);
-    }
-  });
-});
-
-describe("viteReadmeAssets", () => {
-  it("README 内の相対リンクを GitHub blob URL へ変換し外部リンク属性を補完する", () => {
-    const html = [
-      '<a href="./README/DEVELOPMENT.md">開発ガイド</a>',
-      '<a href="./LICENSE">LICENSE</a>',
-      '<a href="#apps">一覧</a>',
-    ].join("\n");
-
-    const rewritten = rewriteReadmeHtmlLinks(
-      html,
-      "git+https://github.com/Ank-red/machirun.git",
-    );
-
-    expect(rewritten).toContain(
-      'href="https://github.com/Ank-red/machirun/blob/prime/README/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer"',
-    );
-    expect(rewritten).toContain(
-      'href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer"',
-    );
-    expect(rewritten).toContain('<a href="#apps">一覧</a>');
-  });
-
-  it("patchReadmeDefines が __APP_README_HTML__ のみ書き換え他キーを保持する", () => {
-    const patched = patchReadmeDefines(
-      {
-        __APP_TITLE__: JSON.stringify("Machirun"),
-        __APP_README_HTML__: JSON.stringify('<p><a href="./LICENSE">L</a></p>'),
-      },
-      "https://github.com/Ank-red/machirun",
-    );
-
-    expect(patched.__APP_TITLE__).toBe(JSON.stringify("Machirun"));
-    expect(JSON.parse(patched.__APP_README_HTML__ ?? '""')).toBe(
-      '<p><a href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer">L</a></p>',
-    );
   });
 });

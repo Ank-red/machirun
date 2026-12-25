@@ -165,7 +165,7 @@ const DOWNLOAD_PATH_PATTERN = /^\/download\/([a-z0-9-]+)\/?$/;
  * @param id 判定対象の識別子
  * @returns 公開アプリ定義。未知の識別子の場合は `null`
  */
-export function resolvePortalAppById(id: string): PortalAppEntry | null {
+function resolvePortalAppById(id: string): PortalAppEntry | null {
   return PORTAL_APP_MAP.get(id) ?? null;
 }
 
