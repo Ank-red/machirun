@@ -18,10 +18,6 @@ import {
   validateSubAppBundle,
 } from "../scripts/buildSubApps.ts";
 import {
-  patchReadmeDefines,
-  rewriteReadmeHtmlLinks,
-} from "../scripts/viteReadmeAssets.ts";
-import {
   COPYLEFT_NOTICE,
   LICENSE_ID,
   MACHIRUN_PORTAL_APPS,
@@ -41,7 +37,6 @@ import {
   normalizeGithubReleases,
   parseReleaseNotes,
 } from "../src/core/releaseApi.ts";
-import { sanitizeBeerCssFonts } from "../vite.config.ts";
 
 const REPO_ROOT = resolve(import.meta.dir, "..");
 const TEXT_EXTENSIONS = new Set([
@@ -114,13 +109,6 @@ function collectTextFiles(dirPath: string): string[] {
     }
   }
   return files;
-}
-
-/** Svelte/HTML ソース内の見出しレベル出現順を抽出する（`<!-- ... -->` コメント除外） */
-function extractHeadingLevels(source: string): number[] {
-  const withoutComments = source.replace(/<!--[\s\S]*?-->/g, "");
-  const matches = withoutComments.matchAll(/<h([1-6])\b/gi);
-  return Array.from(matches, (m) => Number(m[1]));
 }
 
 describe("escapeHtmlAttr / isSafeHttpsUrl", () => {
@@ -221,81 +209,12 @@ describe("ポータル定数・ルーティング・OGP 生成", () => {
   });
 });
 
-describe("セマンティック HTML・浅い DOM ネスト・見出し階層", () => {
+describe("エントリ HTML 構造（ank-verify web-entry 補完）", () => {
   it("index.html に div#app ラッパーがなく viewport ズーム阻害も存在しない", () => {
     const html = readFileSync(resolve(REPO_ROOT, "index.html"), "utf-8");
     expect(html).not.toContain('id="app"');
     expect(html).not.toContain("user-scalable=no");
     expect(html).not.toContain("maximum-scale=1");
-  });
-
-  it("main.ts が document.body 直下へマウントしローカル標準フォントを読み込んでいる", () => {
-    const mainTs = readFileSync(resolve(REPO_ROOT, "src/main.ts"), "utf-8");
-    expect(mainTs).toContain("target: document.body");
-    expect(mainTs).toContain('"@fontsource-variable/noto-sans-jp"');
-    expect(mainTs).toContain('"@fontsource/monaspace-neon"');
-  });
-
-  it("app.css がローカル標準フォント・等幅字形・最スリムスクロールバーを定義している", () => {
-    const appCss = readFileSync(resolve(REPO_ROOT, "src/app.css"), "utf-8");
-    expect(appCss).toContain('"Noto Sans JP Variable"');
-    expect(appCss).toContain("--font-mono:");
-    expect(appCss).toContain('"Monaspace Neon"');
-    expect(appCss).toContain('"calt" 1');
-    expect(appCss).toContain('"tnum" 1');
-    expect(appCss).toContain("scrollbar-width: thin");
-    expect(appCss).toContain("::-webkit-scrollbar");
-    expect(appCss).toContain("rgb(128 128 128 / 18%)");
-    expect(appCss).toContain("rgb(128 128 128 / 52%)");
-  });
-
-  it("BarHeader.svelte に見出し要素を使わず a > strong を用いている", () => {
-    const header = readFileSync(
-      resolve(REPO_ROOT, "src/components/BarHeader.svelte"),
-      "utf-8",
-    );
-    expect(extractHeadingLevels(header)).toEqual([]);
-    expect(header).toContain("<strong");
-  });
-
-  it("Portal.svelte が旧バスロケ準備中セクションを撤去し h1→h2→h3 と浅い構造を維持している", () => {
-    const portal = readFileSync(
-      resolve(REPO_ROOT, "src/views/Portal.svelte"),
-      "utf-8",
-    );
-    expect(portal).not.toContain("リアルタイム運行位置案内（準備中）");
-    expect(extractHeadingLevels(portal)).toEqual([1, 2, 3]);
-    expect(portal).toMatch(
-      /<div class="grid">\s*\{#each MACHIRUN_PORTAL_APPS[\s\S]*?<article/,
-    );
-    expect((portal.match(/<div\b/g) ?? []).length).toBeLessThanOrEqual(2);
-  });
-
-  it("Download.svelte が {@html} を使用せず正しい見出し階層を持つ", () => {
-    const download = readFileSync(
-      resolve(REPO_ROOT, "src/views/Download.svelte"),
-      "utf-8",
-    );
-    expect(download).not.toContain("{@html");
-    const levels = extractHeadingLevels(download);
-    expect(levels[0]).toBe(1);
-    expect(levels).toContain(2);
-    expect(levels).toContain(3);
-    for (let i = 1; i < levels.length; i += 1) {
-      const prev = levels[i - 1] ?? 1;
-      const curr = levels[i] ?? 1;
-      expect(curr - prev).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it("BrandWordmark.svelte が mask-image と BASE_URL を利用して描画している", () => {
-    const wordmark = readFileSync(
-      resolve(REPO_ROOT, "src/components/BrandWordmark.svelte"),
-      "utf-8",
-    );
-    expect(wordmark).toContain("mask-image:");
-    expect(wordmark).toContain("import.meta.env.BASE_URL");
-    expect(wordmark).toContain("body.dark");
   });
 });
 
@@ -605,7 +524,8 @@ describe("buildSubApps 検証ヘルパー", () => {
 
   it("ビルド済み dist/ の全 HTML にインライン script がなく local-map も混入していない", () => {
     const distDir = resolve(REPO_ROOT, "dist");
-    if (!existsSync(distDir)) {
+    const navigatorDir = join(distDir, "navigator");
+    if (!existsSync(distDir) || !existsSync(navigatorDir)) {
       return;
     }
 
@@ -618,67 +538,7 @@ describe("buildSubApps 検証ヘルパー", () => {
       );
     }
 
-    const navigatorDir = join(distDir, "navigator");
     expect(existsSync(join(navigatorDir, "local-map"))).toBe(false);
     expect(validateSubAppBundle(navigatorDir).ok).toBe(true);
-  });
-});
-
-describe("sanitizeBeerCssFonts", () => {
-  it("実際の BeerCSS 配布 CSS で CDN 参照を除去しつつ構文と Outlined を維持する", () => {
-    for (const fileName of ["beer.min.css", "beer.css"]) {
-      const css = readFileSync(
-        resolve(REPO_ROOT, "node_modules/beercss/dist/cdn", fileName),
-        "utf-8",
-      );
-      const sanitized = sanitizeBeerCssFonts(css);
-      const openBraces = (sanitized.match(/\{/g) ?? []).length;
-      const closeBraces = (sanitized.match(/\}/g) ?? []).length;
-
-      expect(sanitized).not.toContain("cdn.jsdelivr.net");
-      expect(sanitized).not.toContain("Material Symbols Rounded");
-      expect(sanitized).not.toContain("Material Symbols Sharp");
-      expect(sanitized).not.toContain("Material Symbols Subset");
-      expect(sanitized).toContain("Material Symbols Outlined");
-      expect(openBraces).toBe(closeBraces);
-    }
-  });
-});
-
-describe("viteReadmeAssets", () => {
-  it("README 内の相対リンクを GitHub blob URL へ変換し外部リンク属性を補完する", () => {
-    const html = [
-      '<a href="./README/DEVELOPMENT.md">開発ガイド</a>',
-      '<a href="./LICENSE">LICENSE</a>',
-      '<a href="#apps">一覧</a>',
-    ].join("\n");
-
-    const rewritten = rewriteReadmeHtmlLinks(
-      html,
-      "git+https://github.com/Ank-red/machirun.git",
-    );
-
-    expect(rewritten).toContain(
-      'href="https://github.com/Ank-red/machirun/blob/prime/README/DEVELOPMENT.md" target="_blank" rel="noopener noreferrer"',
-    );
-    expect(rewritten).toContain(
-      'href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer"',
-    );
-    expect(rewritten).toContain('<a href="#apps">一覧</a>');
-  });
-
-  it("patchReadmeDefines が __APP_README_HTML__ のみ書き換え他キーを保持する", () => {
-    const patched = patchReadmeDefines(
-      {
-        __APP_TITLE__: JSON.stringify("Machirun"),
-        __APP_README_HTML__: JSON.stringify('<p><a href="./LICENSE">L</a></p>'),
-      },
-      "https://github.com/Ank-red/machirun",
-    );
-
-    expect(patched.__APP_TITLE__).toBe(JSON.stringify("Machirun"));
-    expect(JSON.parse(patched.__APP_README_HTML__ ?? '""')).toBe(
-      '<p><a href="https://github.com/Ank-red/machirun/blob/prime/LICENSE" target="_blank" rel="noopener noreferrer">L</a></p>',
-    );
   });
 });

@@ -91,7 +91,7 @@ interface GithubReleaseDto {
  * @param repoSlug `owner/repo` 形式のリポジトリ識別子
  * @returns Releases 一覧取得 API の HTTPS URL
  */
-export function buildReleasesApiUrl(repoSlug: string): string {
+function buildReleasesApiUrl(repoSlug: string): string {
   return `${GITHUB_API_ORIGIN}/repos/${repoSlug}/releases?per_page=${RELEASES_PER_PAGE}`;
 }
 
