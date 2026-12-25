@@ -68,7 +68,7 @@ class ThemeState {
   async initialize(): Promise<void> {
     const initialMode = readSavedThemeMode() ?? detectPreferredThemeMode();
     this.mode = initialMode;
-    ui("mode", initialMode);
+    void ui("mode", initialMode);
     await ui("theme", BRAND_THEME_SEED);
   }
 
@@ -78,7 +78,7 @@ class ThemeState {
   toggle(): void {
     const nextMode: ThemeMode = this.mode === "dark" ? "light" : "dark";
     this.mode = nextMode;
-    ui("mode", nextMode);
+    void ui("mode", nextMode);
     saveThemeMode(nextMode);
   }
 }
