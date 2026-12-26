@@ -5,7 +5,7 @@
 ## 1. 戦区サマリー & レイヤー別モジュール一覧
 
 - 解析対象モジュール数: **10**
-- 総行数: **1,699** 行
+- 総行数: **1,713** 行
 - 800 行超ファイル数: **0**
 - doc 未記載の公開要素数: **0**
 
@@ -14,7 +14,7 @@
 | `scripts`    | `scripts/buildSubApps.ts`            |  335 | サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/` へ統合するスクリプト |
 | `src`        | `src/app.d.ts`                       |    7 | Svelte / Vite / BeerCSS / toolkit-dev のグローバル型参照宣言                                                         |
 | `src/core`   | `src/core/portalMeta.ts`             |  302 | ポータル共通の公開アプリ定義・ルーティング解決・OGP 生成・URL/HTML 安全ユーティリティ                                |
-| `src/core`   | `src/core/releaseApi.ts`             |  380 | GitHub Releases API からの配布情報取得・アセット分類・更新履歴安全パース処理                                         |
+| `src/core`   | `src/core/releaseApi.ts`             |  394 | GitHub Releases API からの配布情報取得・アセット分類・更新履歴安全パース処理                                         |
 | `src/core`   | `src/core/types.ts`                  |  191 | ポータル全体・ルーティング・ロゴ・配布リリース取得の共通ドメイン型定義                                               |
 | `src`        | `src/main.ts`                        |   22 | テーマ・ルーター初期化と Svelte ルートアプリの `<body>` 直下マウントを行う起動エントリー                             |
 | `src/states` | `src/states/downloadState.svelte.ts` |  143 | アプリ別ダウンロード画面のリリース取得・安定版／プレリリース切替を管理する Rune ストア                               |
