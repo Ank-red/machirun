@@ -255,8 +255,8 @@ export function escapeHtmlAttr(value: string): string {
 /**
  * ベース HTML 内の `<title>`・description・OGP メタタグを指定アプリ向けに置換する。
  *
- * 静的出力（`dist/download/<app>/index.html`）生成時に使用し、
- * 直リンクおよび SNS / Discord 埋め込みに正しいアプリ別メタ情報を返す。
+ * 静的出力（`dist/download/<app>/index.html`）生成時に使用し、 直リンクおよび SNS / Discord
+ * 埋め込みに正しいアプリ別メタ情報を返す。
  *
  * @param baseHtml ビルド済み `dist/index.html` の全文
  * @param app 対象アプリ定義

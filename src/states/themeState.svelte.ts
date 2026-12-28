@@ -7,9 +7,7 @@ const THEME_STORAGE_KEY = "machirun-theme-mode";
 /** Machirun ブランドカラー（Material Dynamic Colors シード） */
 const BRAND_THEME_SEED = "#40804b";
 
-/**
- * localStorage から保存済みテーマモードを安全に読み取る。
- */
+/** LocalStorage から保存済みテーマモードを安全に読み取る。 */
 function readSavedThemeMode(): ThemeMode | null {
   try {
     const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
@@ -19,9 +17,7 @@ function readSavedThemeMode(): ThemeMode | null {
   }
 }
 
-/**
- * テーマモードを localStorage へ安全に永続化する。
- */
+/** テーマモードを localStorage へ安全に永続化する。 */
 function saveThemeMode(mode: ThemeMode): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, mode);
@@ -30,9 +26,7 @@ function saveThemeMode(mode: ThemeMode): void {
   }
 }
 
-/**
- * OS のカラーテーマ設定から既定のモードを判定する。
- */
+/** OS のカラーテーマ設定から既定のモードを判定する。 */
 function detectPreferredThemeMode(): ThemeMode {
   if (
     typeof window !== "undefined" &&
@@ -44,9 +38,7 @@ function detectPreferredThemeMode(): ThemeMode {
   return "light";
 }
 
-/**
- * ポータル全体のダーク／ライトテーマ状態を管理するクラス。
- */
+/** ポータル全体のダーク／ライトテーマ状態を管理するクラス。 */
 class ThemeState {
   /** 現在のカラーモード */
   mode = $state<ThemeMode>("light");
@@ -62,9 +54,7 @@ class ThemeState {
     this.isDark ? "ライトモードへ切り替え" : "ダークモードへ切り替え",
   );
 
-  /**
-   * ページ起動時に保存済みテーマまたはシステム設定を復元し、ブランドカラーを適用する。
-   */
+  /** ページ起動時に保存済みテーマまたはシステム設定を復元し、ブランドカラーを適用する。 */
   async initialize(): Promise<void> {
     const initialMode = readSavedThemeMode() ?? detectPreferredThemeMode();
     this.mode = initialMode;
@@ -72,9 +62,7 @@ class ThemeState {
     await ui("theme", BRAND_THEME_SEED);
   }
 
-  /**
-   * ダークモードとライトモードを切り替えて永続化する。
-   */
+  /** ダークモードとライトモードを切り替えて永続化する。 */
   toggle(): void {
     const nextMode: ThemeMode = this.mode === "dark" ? "light" : "dark";
     this.mode = nextMode;

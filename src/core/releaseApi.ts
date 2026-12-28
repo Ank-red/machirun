@@ -178,6 +178,16 @@ export function formatReleaseDate(isoString: string): string {
   }).format(date);
 }
 
+function clampHeadingLevel(rawLevel: number): 2 | 3 | 4 {
+  if (rawLevel <= 2) {
+    return 2;
+  }
+  if (rawLevel === 3) {
+    return 3;
+  }
+  return 4;
+}
+
 /**
  * リリースノート Markdown 本文を `{@html}` 不使用で描画できる安全なブロック配列へ変換する。
  *
@@ -206,11 +216,9 @@ export function parseReleaseNotes(rawBody: string): ReleaseNoteBlock[] {
     if (headingMatch) {
       flushList();
       const rawLevel = (headingMatch[1] ?? "#").length;
-      const clampedLevel: 2 | 3 | 4 =
-        rawLevel <= 2 ? 2 : rawLevel === 3 ? 3 : 4;
       blocks.push({
         kind: "heading",
-        level: clampedLevel,
+        level: clampHeadingLevel(rawLevel),
         text: stripInlineMarkdown(headingMatch[2] ?? ""),
       });
       continue;
@@ -231,6 +239,51 @@ export function parseReleaseNotes(rawBody: string): ReleaseNoteBlock[] {
 
   flushList();
   return blocks;
+}
+
+function normalizeReleaseAssets(
+  rawAssets: unknown,
+  repoSlug: string,
+): ReleaseAssetEntry[] {
+  if (!Array.isArray(rawAssets)) {
+    return [];
+  }
+  const assets: ReleaseAssetEntry[] = [];
+  for (const rawAsset of rawAssets) {
+    if (!rawAsset || typeof rawAsset !== "object") {
+      continue;
+    }
+    const assetDto = rawAsset as GithubAssetDto;
+    const name = typeof assetDto.name === "string" ? assetDto.name.trim() : "";
+    const downloadUrl =
+      typeof assetDto.browser_download_url === "string"
+        ? assetDto.browser_download_url.trim()
+        : "";
+    if (
+      !name ||
+      EXCLUDED_ASSET_PATTERN.test(name) ||
+      !isSafeGitHubReleaseUrl(downloadUrl, repoSlug)
+    ) {
+      continue;
+    }
+    const sizeBytes =
+      typeof assetDto.size === "number" && Number.isFinite(assetDto.size)
+        ? Math.max(0, assetDto.size)
+        : 0;
+    assets.push({
+      name,
+      downloadUrl,
+      sizeBytes,
+      platform: classifyInstallerPlatform(name),
+    });
+  }
+  assets.sort((a, b) => {
+    const orderDiff =
+      INSTALLER_PLATFORM_SPECS[a.platform].order -
+      INSTALLER_PLATFORM_SPECS[b.platform].order;
+    return orderDiff !== 0 ? orderDiff : a.name.localeCompare(b.name);
+  });
+  return assets;
 }
 
 /**
@@ -263,45 +316,6 @@ export function normalizeGithubReleases(
       continue;
     }
 
-    const rawAssets = Array.isArray(dto.assets) ? dto.assets : [];
-    const assets: ReleaseAssetEntry[] = [];
-    for (const rawAsset of rawAssets) {
-      if (!rawAsset || typeof rawAsset !== "object") {
-        continue;
-      }
-      const assetDto = rawAsset as GithubAssetDto;
-      const name =
-        typeof assetDto.name === "string" ? assetDto.name.trim() : "";
-      const downloadUrl =
-        typeof assetDto.browser_download_url === "string"
-          ? assetDto.browser_download_url.trim()
-          : "";
-      if (
-        !name ||
-        EXCLUDED_ASSET_PATTERN.test(name) ||
-        !isSafeGitHubReleaseUrl(downloadUrl, repoSlug)
-      ) {
-        continue;
-      }
-      const sizeBytes =
-        typeof assetDto.size === "number" && Number.isFinite(assetDto.size)
-          ? Math.max(0, assetDto.size)
-          : 0;
-      assets.push({
-        name,
-        downloadUrl,
-        sizeBytes,
-        platform: classifyInstallerPlatform(name),
-      });
-    }
-
-    assets.sort((a, b) => {
-      const orderDiff =
-        INSTALLER_PLATFORM_SPECS[a.platform].order -
-        INSTALLER_PLATFORM_SPECS[b.platform].order;
-      return orderDiff !== 0 ? orderDiff : a.name.localeCompare(b.name);
-    });
-
     const title =
       typeof dto.name === "string" && dto.name.trim().length > 0
         ? dto.name.trim()
@@ -321,7 +335,7 @@ export function normalizeGithubReleases(
       prerelease: dto.prerelease === true,
       publishedAt,
       htmlUrl,
-      assets,
+      assets: normalizeReleaseAssets(dto.assets, repoSlug),
       noteBlocks: parseReleaseNotes(body),
     });
   }
@@ -366,9 +380,7 @@ export async function fetchAppReleases(
   return normalizeGithubReleases(payload, app.repoSlug);
 }
 
-/**
- * インライン Markdown 記号（リンク・強調・バッククォート）を平易なテキストへ整える。
- */
+/** インライン Markdown 記号（リンク・強調・バッククォート）を平易なテキストへ整える。 */
 function stripInlineMarkdown(text: string): string {
   return text
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")

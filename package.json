@@ -1,10 +1,13 @@
 {
   "name": "machirun",
-  "appTitle": "Machirun",
+  "version": "1.0.4-pre.1",
   "private": true,
-  "version": "1.0.3",
-  "type": "module",
   "description": "VRChatワールド「町林市 - ドライブ＆フライト」向けの交通・地図・現地調査ポータル",
+  "homepage": "https://machirun.ank.red",
+  "bugs": {
+    "url": "https://github.com/Ank-red/machirun/issues"
+  },
+  "license": "GPL-3.0-only",
   "author": {
     "name": "ANKRED",
     "url": "https://ank.red",
@@ -13,15 +16,11 @@
       "misskey": "https://misskey.io/@Ankred"
     }
   },
-  "homepage": "https://machirun.ank.red",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ank-red/machirun.git"
   },
-  "bugs": {
-    "url": "https://github.com/Ank-red/machirun/issues"
-  },
-  "license": "GPL-3.0-only",
+  "type": "module",
   "scripts": {
     "dev": "bun --bun vite",
     "build": "bun --bun vite build && bun run scripts/buildSubApps.ts",
@@ -32,11 +31,6 @@
     "changelog": "ank-changelog",
     "release": "ank-release"
   },
-  "toolkitDev": {
-    "release": {
-      "changelogFile": "README/CHANGELOG.md"
-    }
-  },
   "dependencies": {
     "@ankred/toolkit-ui": "^1.3.0",
     "@fontsource-variable/noto-sans-jp": "^5.3.2",
@@ -45,7 +39,7 @@
     "material-dynamic-colors": "^1.2.0"
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "^1.5.0",
+    "@ankred/toolkit-dev": "^1.5.1",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.5.0",
@@ -57,5 +51,11 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.6",
     "wrangler": "^4.177.0"
+  },
+  "appTitle": "Machirun",
+  "toolkitDev": {
+    "release": {
+      "changelogFile": "README/CHANGELOG.md"
+    }
   }
 }

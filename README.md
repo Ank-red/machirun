@@ -33,11 +33,8 @@
 
 開発環境の構築・サブアプリ統合ビルド・Cloudflare Pages 配備・検証ゲート・リリース運用については、以下のドキュメントを参照してください。
 
-- [開発ガイド (DEVELOPMENT.md)](./README/DEVELOPMENT.md)
-- [固有コーディング規約 (CODING_STANDARDS.md)](./README/CODING_STANDARDS.md)
-- [構成仕様書 (ARCHITECTURE.md)](./README/ARCHITECTURE.md)
+- [開発規約・検証ゲート (AGENTS.md)](./AGENTS.md)
 - [更新履歴 (CHANGELOG.md)](./README/CHANGELOG.md)
-- [エージェント運用規約 (AGENTS.md)](./AGENTS.md)
 
 ## ライセンス
 

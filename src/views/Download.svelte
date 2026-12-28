@@ -3,9 +3,9 @@
   import BrandWordmark from "../components/BrandWordmark.svelte";
   import { getPortalApp } from "../core/portalMeta.ts";
   import {
-    INSTALLER_PLATFORM_SPECS,
     formatFileSize,
     formatReleaseDate,
+    INSTALLER_PLATFORM_SPECS,
   } from "../core/releaseApi.ts";
   import type { PortalAppId } from "../core/types.ts";
   import { downloadState } from "../states/downloadState.svelte.ts";

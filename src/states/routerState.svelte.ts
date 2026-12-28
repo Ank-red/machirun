@@ -5,9 +5,7 @@ import {
 } from "../core/portalMeta.ts";
 import type { PortalRoute } from "../core/types.ts";
 
-/**
- * ブラウザの現在パスを安全に取得する。
- */
+/** ブラウザの現在パスを安全に取得する。 */
 function readCurrentPathname(): string {
   if (typeof window === "undefined") {
     return "/";
@@ -15,9 +13,7 @@ function readCurrentPathname(): string {
   return window.location.pathname || "/";
 }
 
-/**
- * View Transitions API 対応かつ動き軽減設定オフの場合に限りトランジション付きで更新を実行する。
- */
+/** View Transitions API 対応かつ動き軽減設定オフの場合に限りトランジション付きで更新を実行する。 */
 function runWithViewTransition(update: () => void): void {
   const reducedMotion =
     typeof window !== "undefined" &&
@@ -39,9 +35,7 @@ function runWithViewTransition(update: () => void): void {
   update();
 }
 
-/**
- * ポータル画面（`/`）とアプリ別ダウンロード画面（`/download/<app>/`）の遷移を管理するクラス。
- */
+/** ポータル画面（`/`）とアプリ別ダウンロード画面（`/download/<app>/`）の遷移を管理するクラス。 */
 class RouterState {
   /** 現在表示中のルート */
   route = $state<PortalRoute>(resolveRouteFromPathname(readCurrentPathname()));
@@ -127,9 +121,7 @@ class RouterState {
     this.navigate(path);
   }
 
-  /**
-   * 現在のルートに合わせて `document.title` を更新する。
-   */
+  /** 現在のルートに合わせて `document.title` を更新する。 */
   private syncDocumentTitle(): void {
     if (typeof document !== "undefined") {
       document.title = formatPageTitle(this.route, __APP_TITLE__);
