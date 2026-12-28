@@ -40,30 +40,30 @@
     position: relative;
     display: inline-block;
     flex-shrink: 1;
-    min-inline-size: 0;
-    block-size: var(--wordmark-h, 1.5rem);
     aspect-ratio: var(--wordmark-crop-w) / var(--wordmark-crop-h);
+    min-inline-size: 0;
     max-inline-size: 100%;
+    block-size: var(--wordmark-h, 1.5rem);
     overflow: hidden;
     vertical-align: middle;
   }
 
   .brand-wordmark-mask {
     position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
     inline-size: calc(100% * 1500 / var(--wordmark-crop-w));
     block-size: calc(100% * 500 / var(--wordmark-crop-h));
-    inset-inline-start: 50%;
-    inset-block-start: 50%;
-    transform: translate(-50%, -50%);
     background-color: var(--wordmark-light);
     -webkit-mask-image: var(--wordmark-url);
-    -webkit-mask-position: center;
-    -webkit-mask-repeat: no-repeat;
-    -webkit-mask-size: contain;
     mask-image: var(--wordmark-url);
-    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
     mask-size: contain;
+    transform: translate(-50%, -50%);
   }
 
   :global(body.dark) .brand-wordmark-mask {

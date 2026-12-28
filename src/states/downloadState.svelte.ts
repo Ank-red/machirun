@@ -8,9 +8,7 @@ import type {
   ReleaseSummary,
 } from "../core/types.ts";
 
-/**
- * 指定アプリのダウンロード情報取得状態および選択チャンネルを管理するクラス。
- */
+/** 指定アプリのダウンロード情報取得状態および選択チャンネルを管理するクラス。 */
 class DownloadState {
   /** 現在選択中のリリースチャンネル（既定: `"stable"`） */
   channel = $state<ReleaseChannel>("stable");
@@ -111,17 +109,13 @@ class DownloadState {
     this.channel = next;
   }
 
-  /**
-   * 進行中の通信を中断する。
-   */
+  /** 進行中の通信を中断する。 */
   dispose(): void {
     this.activeController?.abort();
     this.activeController = null;
   }
 
-  /**
-   * リリース一覧から最新安定版・最新プレリリースを抽出し状態を確定する。
-   */
+  /** リリース一覧から最新安定版・最新プレリリースを抽出し状態を確定する。 */
   private applyReleases(releases: readonly ReleaseSummary[]): void {
     const latestStable = releases.find((rel) => !rel.prerelease) ?? null;
     const latestPrerelease = releases.find((rel) => rel.prerelease) ?? null;

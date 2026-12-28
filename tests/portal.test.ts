@@ -18,15 +18,15 @@ import {
   validateSubAppBundle,
 } from "../scripts/buildSubApps.ts";
 import {
-  COPYLEFT_NOTICE,
-  LICENSE_ID,
-  MACHIRUN_PORTAL_APPS,
-  PORTAL_ORIGIN,
   applyDownloadMetaToHtml,
+  COPYLEFT_NOTICE,
   escapeHtmlAttr,
   formatPageTitle,
   getPortalApp,
   isSafeHttpsUrl,
+  LICENSE_ID,
+  MACHIRUN_PORTAL_APPS,
+  PORTAL_ORIGIN,
   resolveRouteFromPathname,
 } from "../src/core/portalMeta.ts";
 import {
@@ -231,9 +231,8 @@ describe("公開境界・セキュリティ設定・インフラ設定", () => {
     const targets = [
       resolve(REPO_ROOT, "index.html"),
       resolve(REPO_ROOT, "package.json"),
+      resolve(REPO_ROOT, "AGENTS.md"),
       resolve(REPO_ROOT, "README.md"),
-      resolve(REPO_ROOT, "README/CODING_STANDARDS.md"),
-      resolve(REPO_ROOT, "README/DEVELOPMENT.md"),
       resolve(REPO_ROOT, "README/img/overview.svg"),
       ...collectTextFiles(resolve(REPO_ROOT, "scripts")),
       ...collectTextFiles(resolve(REPO_ROOT, "src")),

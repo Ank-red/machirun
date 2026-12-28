@@ -380,9 +380,7 @@ export async function fetchAppReleases(
   return normalizeGithubReleases(payload, app.repoSlug);
 }
 
-/**
- * インライン Markdown 記号（リンク・強調・バッククォート）を平易なテキストへ整える。
- */
+/** インライン Markdown 記号（リンク・強調・バッククォート）を平易なテキストへ整える。 */
 function stripInlineMarkdown(text: string): string {
   return text
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1")

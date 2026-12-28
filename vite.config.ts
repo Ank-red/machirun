@@ -13,9 +13,9 @@ import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import packageJson from "./package.json" with { type: "json" };
 import {
+  applyDownloadMetaToHtml,
   MACHIRUN_PORTAL_APPS,
   PORTAL_ORIGIN,
-  applyDownloadMetaToHtml,
 } from "./src/core/portalMeta.ts";
 
 export default defineConfig(() => {
@@ -24,6 +24,9 @@ export default defineConfig(() => {
 
   return {
     root: import.meta.dirname,
+    css: {
+      transformer: "lightningcss" as const,
+    },
     publicDir: resolve(import.meta.dirname, "public"),
     define: createAppDefines({
       packageJson,
@@ -58,7 +61,8 @@ export default defineConfig(() => {
 });
 
 /**
- * ビルド完了後に `dist/download/<app>/index.html` の静的エントリ HTML（アプリ別 title / description / OGP）を生成する。
+ * ビルド完了後に `dist/download/<app>/index.html` の静的エントリ HTML（アプリ別 title /
+ * description / OGP）を生成する。
  */
 function createDownloadEntriesPlugin(
   outDir: string,

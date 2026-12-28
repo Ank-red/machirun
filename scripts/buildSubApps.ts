@@ -1,4 +1,7 @@
-/** サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/` へ統合するスクリプト */
+/**
+ * サブアプリ（Machirun Navigator Web / PWA 版）を最新安定版リリースからビルドし `dist/navigator/`
+ * へ統合するスクリプト
+ */
 import {
   cpSync,
   existsSync,
@@ -185,9 +188,7 @@ export function validatePortalHtmlBundle(
   return { ok: errors.length === 0, errors };
 }
 
-/**
- * GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグを取得する。
- */
+/** GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグを取得する。 */
 async function resolveLatestNavigatorTag(): Promise<string> {
   const override = process.env.MACHIRUN_NAVIGATOR_REF?.trim();
   if (override) {
@@ -223,9 +224,7 @@ async function resolveLatestNavigatorTag(): Promise<string> {
   return assertSafeReleaseTag(data.tag_name);
 }
 
-/**
- * 外部コマンドを同期実行し、非ゼロ終了時に例外を送出する。
- */
+/** 外部コマンドを同期実行し、非ゼロ終了時に例外を送出する。 */
 function runStep(
   command: readonly string[],
   options: {
@@ -247,9 +246,7 @@ function runStep(
   }
 }
 
-/**
- * サブアプリをビルドして `dist/navigator/` へ統合配備し、成果物を検証する。
- */
+/** サブアプリをビルドして `dist/navigator/` へ統合配備し、成果物を検証する。 */
 async function buildSubApps(): Promise<void> {
   const projectRoot = resolve(import.meta.dir, "..");
   const targetDir = resolve(projectRoot, "dist", "navigator");
