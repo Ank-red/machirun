@@ -14,6 +14,7 @@ import { extname, join, resolve } from "node:path";
 import {
   assertSafeReleaseTag,
   hasInlineScript,
+  selectLatestStableReleaseTag,
   validatePortalHtmlBundle,
   validateSubAppBundle,
 } from "../scripts/buildSubApps.ts";
@@ -449,6 +450,57 @@ describe("releaseApi", () => {
       }),
     ).rejects.toThrow("混み合っています");
   });
+
+  it("旧メジャーの LTS パッチが後から公開されても SemVer 降順に整列する", () => {
+    const releases = normalizeGithubReleases(
+      [
+        {
+          id: 10,
+          tag_name: "v1.4.9",
+          prerelease: false,
+          published_at: "2026-12-28T00:00:00Z",
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v1.4.9",
+          assets: [],
+        },
+        {
+          id: 11,
+          tag_name: "v2.1.0-pre.1",
+          prerelease: true,
+          published_at: "2026-12-18T00:00:00Z",
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v2.1.0-pre.1",
+          assets: [],
+        },
+        {
+          id: 12,
+          tag_name: "v2.1.0",
+          prerelease: false,
+          published_at: "2026-12-20T00:00:00Z",
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v2.1.0",
+          assets: [],
+        },
+        {
+          id: 13,
+          tag_name: "v2.2.0-pre.1",
+          prerelease: true,
+          published_at: "2026-12-25T00:00:00Z",
+          html_url:
+            "https://github.com/Ank-red/machirun-driver/releases/tag/v2.2.0-pre.1",
+          assets: [],
+        },
+      ],
+      "Ank-red/machirun-driver",
+    );
+
+    expect(releases.map((r) => r.tagName)).toEqual([
+      "v2.2.0-pre.1",
+      "v2.1.0",
+      "v2.1.0-pre.1",
+      "v1.4.9",
+    ]);
+  });
 });
 
 describe("buildSubApps 検証ヘルパー", () => {
@@ -457,6 +509,38 @@ describe("buildSubApps 検証ヘルパー", () => {
     expect(() => assertSafeReleaseTag("--upload-pack=sh")).toThrow();
     expect(() => assertSafeReleaseTag("v1..2")).toThrow();
     expect(() => assertSafeReleaseTag("v1.0.2; rm -rf /")).toThrow();
+  });
+
+  it("selectLatestStableReleaseTag がドラフト・プレリリースを除外し最大 SemVer の安定版を選ぶ", () => {
+    expect(
+      selectLatestStableReleaseTag([
+        {
+          tag_name: "v1.0.9",
+          draft: false,
+          prerelease: false,
+          published_at: "2026-12-28T00:00:00Z",
+        },
+        {
+          tag_name: "v2.1.0-pre.1",
+          draft: false,
+          prerelease: true,
+          published_at: "2026-12-27T00:00:00Z",
+        },
+        {
+          tag_name: "v2.0.2",
+          draft: false,
+          prerelease: false,
+          published_at: "2026-12-20T00:00:00Z",
+        },
+        {
+          tag_name: "v9.0.0",
+          draft: true,
+          prerelease: false,
+          published_at: "2026-12-29T00:00:00Z",
+        },
+      ]),
+    ).toBe("v2.0.2");
+    expect(selectLatestStableReleaseTag([])).toBeNull();
   });
 
   it("hasInlineScript がインライン実行スクリプトを正確に検出する", () => {

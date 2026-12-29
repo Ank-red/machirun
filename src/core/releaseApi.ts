@@ -1,4 +1,5 @@
 /** GitHub Releases API からの配布情報取得・アセット分類・更新履歴安全パース処理 */
+import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
 import type {
   InstallerPlatformKind,
   InstallerPlatformSpec,
@@ -287,11 +288,11 @@ function normalizeReleaseAssets(
 }
 
 /**
- * GitHub API の生リリース配列を検証・整形し、ドラフト除外済みの一覧へ変換する。
+ * GitHub API の生リリース配列を検証・整形し、ドラフト除外・SemVer 降順ソート済みの一覧へ変換する。
  *
  * @param payload GitHub Releases API の JSON レスポンス
  * @param repoSlug 対象リポジトリ識別子（URL 安全検証に使用）
- * @returns 整形済みリリース一覧（公開日時の新しい順）
+ * @returns 整形済みリリース一覧（SemVer 優先・非 SemVer タグは公開日時の新しい順）
  */
 export function normalizeGithubReleases(
   payload: unknown,
@@ -340,6 +341,9 @@ export function normalizeGithubReleases(
     });
   }
 
+  summaries.sort((a, b) =>
+    compareReleaseSemver(b.tagName, a.tagName, b.publishedAt, a.publishedAt),
+  );
   return summaries;
 }
 

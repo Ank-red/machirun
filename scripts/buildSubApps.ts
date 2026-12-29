@@ -12,6 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
 
 /** 同梱対象サブアプリの GitHub リポジトリ識別子 */
 const NAVIGATOR_REPO_SLUG = "Ank-red/machirun-navigator";
@@ -188,7 +189,40 @@ export function validatePortalHtmlBundle(
   return { ok: errors.length === 0, errors };
 }
 
-/** GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグを取得する。 */
+/**
+ * GitHub Releases 一覧ペイロードから非ドラフト・非プレリリースの最大 SemVer タグを選定する。
+ *
+ * @param payload GitHub `/releases` API の JSON 配列
+ * @returns 安全検証済みの最新安定版タグ（該当なし時は `null`）
+ */
+export function selectLatestStableReleaseTag(payload: unknown): string | null {
+  if (!Array.isArray(payload)) return null;
+  const candidates: { tagName: string; publishedAt: string }[] = [];
+  for (const item of payload) {
+    if (!item || typeof item !== "object") continue;
+    const dto = item as {
+      draft?: unknown;
+      prerelease?: unknown;
+      tag_name?: unknown;
+      published_at?: unknown;
+    };
+    if (dto.draft === true || dto.prerelease === true) continue;
+    if (typeof dto.tag_name !== "string") continue;
+    const trimmed = dto.tag_name.trim();
+    if (!trimmed) continue;
+    candidates.push({
+      tagName: assertSafeReleaseTag(trimmed),
+      publishedAt: typeof dto.published_at === "string" ? dto.published_at : "",
+    });
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) =>
+    compareReleaseSemver(b.tagName, a.tagName, b.publishedAt, a.publishedAt),
+  );
+  return candidates[0]?.tagName ?? null;
+}
+
+/** GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグ（SemVer 最大）を取得する。 */
 async function resolveLatestNavigatorTag(): Promise<string> {
   const override = process.env.MACHIRUN_NAVIGATOR_REF?.trim();
   if (override) {
@@ -203,6 +237,17 @@ async function resolveLatestNavigatorTag(): Promise<string> {
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
+  }
+
+  const listResponse = await fetch(
+    `https://api.github.com/repos/${NAVIGATOR_REPO_SLUG}/releases?per_page=20`,
+    { headers },
+  );
+  if (listResponse.ok) {
+    const selected = selectLatestStableReleaseTag(await listResponse.json());
+    if (selected) {
+      return selected;
+    }
   }
 
   const response = await fetch(

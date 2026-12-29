@@ -1,4 +1,5 @@
 /** アプリ別ダウンロード画面のリリース取得・安定版／プレリリース切替を管理する Rune ストア */
+import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
 import { fetchAppReleases } from "../core/releaseApi.ts";
 import type {
   PortalAppEntry,
@@ -115,10 +116,21 @@ class DownloadState {
     this.activeController = null;
   }
 
-  /** リリース一覧から最新安定版・最新プレリリースを抽出し状態を確定する。 */
+  /** リリース一覧から最新安定版・最新プレリリース（安定版より新しい候補のみ）を抽出し状態を確定する。 */
   private applyReleases(releases: readonly ReleaseSummary[]): void {
     const latestStable = releases.find((rel) => !rel.prerelease) ?? null;
-    const latestPrerelease = releases.find((rel) => rel.prerelease) ?? null;
+    const latestPrerelease =
+      releases.find(
+        (rel) =>
+          rel.prerelease &&
+          (!latestStable ||
+            compareReleaseSemver(
+              rel.tagName,
+              latestStable.tagName,
+              rel.publishedAt,
+              latestStable.publishedAt,
+            ) > 0),
+      ) ?? null;
     this.fetchState = {
       status: "ready",
       releases,
