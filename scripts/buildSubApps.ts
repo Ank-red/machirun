@@ -224,19 +224,21 @@ export function selectLatestStableReleaseTag(payload: unknown): string | null {
 
 /** GitHub API から `Ank-red/machirun-navigator` の最新安定版リリースタグ（SemVer 最大）を取得する。 */
 async function resolveLatestNavigatorTag(): Promise<string> {
-  const override = process.env.MACHIRUN_NAVIGATOR_REF?.trim();
+  const override = process.env["MACHIRUN_NAVIGATOR_REF"]?.trim();
   if (override) {
     return assertSafeReleaseTag(override);
   }
 
   const token =
-    process.env.GITHUB_TOKEN?.trim() || process.env.GH_TOKEN?.trim() || "";
+    process.env["GITHUB_TOKEN"]?.trim() ||
+    process.env["GH_TOKEN"]?.trim() ||
+    "";
   const headers: Record<string, string> = {
     Accept: "application/vnd.github+json",
     "User-Agent": "machirun-portal-build",
   };
   if (token) {
-    headers.Authorization = `Bearer ${token}`;
+    headers["Authorization"] = `Bearer ${token}`;
   }
 
   const listResponse = await fetch(
