@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
+import { compareReleaseSemver } from "aquarim";
 
 /** 同梱対象サブアプリの GitHub リポジトリ識別子 */
 const NAVIGATOR_REPO_SLUG = "Ank-red/machirun-navigator";

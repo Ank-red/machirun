@@ -10,7 +10,7 @@
 
 ## 2. プロジェクト概要とディレクトリ構成
 
-**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータルです（`https://machirun.ank.red/`、Bun + Vite + Svelte 5 + BeerCSS + Cloudflare Pages、ライセンス: `GPL-3.0-only`）。
+**Machirun** は、VRChat ワールド「町林市 - ドライブ＆フライト」向けの総合 Web ポータルです（`https://machirun.ank.red/`、Bun + Vite + Svelte 5 + Aquarim + Cloudflare Pages、ライセンス: `GPL-3.0-only`）。
 
 - `/` : 公開 3 アプリ（`Navigator` / `Driver` / `Explorer`）の案内ポータル・内蔵使い方ガイド
 - `/download/<app>/` : GitHub Releases API から最新安定版／プレリリース・OS 別インストーラ・更新履歴を表示する統合ダウンロードページ（ビルド時にアプリ別 OGP HTML を静的生成）

@@ -1,4 +1,4 @@
-/** Vite ビルド設定およびアプリメタ・README 注入・ダウンロード静的 HTML 生成・BeerCSS フォント最適化プラグイン構成 */
+/** Vite ビルド設定およびアプリメタ・README 注入・ダウンロード静的 HTML 生成・`aquarim` プラグイン構成 */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
@@ -7,8 +7,8 @@ import {
   extractAppMeta,
   readmeAssetsPlugin,
 } from "@ankred/toolkit-dev/vite";
-import { beerCssFontSanitizerPlugin } from "@ankred/toolkit-ui/vite";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { aquarimVitePlugin } from "aquarim/vite";
 import { defineConfig } from "vite";
 import type { Plugin } from "vite";
 import packageJson from "./package.json" with { type: "json" };
@@ -37,7 +37,7 @@ export default defineConfig(() => {
       readmeLinkBranch: "prime",
     }),
     plugins: [
-      beerCssFontSanitizerPlugin(),
+      aquarimVitePlugin({ injectZeroFouc: false }),
       readmeAssetsPlugin({ rootDir: import.meta.dirname }),
       appHtmlPlaceholdersPlugin({ meta: appMeta }),
       createDownloadEntriesPlugin(outDir, appMeta),
