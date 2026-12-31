@@ -1,4 +1,5 @@
 /** History API ベースのクライアントサイド画面遷移とドキュメントタイトル同期を担う Rune ストア */
+import { runViewTransition } from "aquarim";
 import {
   formatPageTitle,
   resolveRouteFromPathname,
@@ -11,28 +12,6 @@ function readCurrentPathname(): string {
     return "/";
   }
   return window.location.pathname || "/";
-}
-
-/** View Transitions API 対応かつ動き軽減設定オフの場合に限りトランジション付きで更新を実行する。 */
-function runWithViewTransition(update: () => void): void {
-  const reducedMotion =
-    typeof window !== "undefined" &&
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const startTransition =
-    typeof document !== "undefined"
-      ? (
-          document as Document & {
-            startViewTransition?: (callback: () => void) => unknown;
-          }
-        ).startViewTransition
-      : undefined;
-
-  if (!reducedMotion && typeof startTransition === "function") {
-    startTransition.call(document, update);
-    return;
-  }
-  update();
 }
 
 /** ポータル画面（`/`）とアプリ別ダウンロード画面（`/download/<app>/`）の遷移を管理するクラス。 */
@@ -56,7 +35,7 @@ class RouterState {
 
     const handlePopState = (): void => {
       const next = resolveRouteFromPathname(window.location.pathname);
-      runWithViewTransition(() => {
+      runViewTransition(() => {
         this.route = next;
         this.syncDocumentTitle();
       });
@@ -91,7 +70,7 @@ class RouterState {
     }
 
     window.history.pushState(null, "", targetUrl.pathname + targetUrl.hash);
-    runWithViewTransition(() => {
+    runViewTransition(() => {
       this.route = nextRoute;
       this.syncDocumentTitle();
       if (!targetUrl.hash) {

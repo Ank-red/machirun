@@ -1,5 +1,5 @@
 /** GitHub Releases API からの配布情報取得・アセット分類・更新履歴安全パース処理 */
-import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
+import { compareReleaseSemver } from "aquarim";
 import type {
   InstallerPlatformKind,
   InstallerPlatformSpec,

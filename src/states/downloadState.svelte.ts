@@ -1,5 +1,5 @@
 /** アプリ別ダウンロード画面のリリース取得・安定版／プレリリース切替を管理する Rune ストア */
-import { compareReleaseSemver } from "@ankred/toolkit-ui/updater";
+import { compareReleaseSemver } from "aquarim";
 import { fetchAppReleases } from "../core/releaseApi.ts";
 import type {
   PortalAppEntry,

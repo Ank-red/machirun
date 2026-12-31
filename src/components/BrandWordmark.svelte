@@ -66,7 +66,7 @@
     transform: translate(-50%, -50%);
   }
 
-  :global(body.dark) .brand-wordmark-mask {
+  :global([data-theme="dark"]) .brand-wordmark-mask {
     background-color: var(--wordmark-dark);
   }
 </style>

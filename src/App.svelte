@@ -9,7 +9,7 @@
 
 <BarHeader title="Machirun" />
 
-<main class="responsive">
+<main id="portal-main" class="portal-main">
   {#if routerState.route.kind === "download"}
     <Download appId={routerState.route.appId} />
   {:else}
