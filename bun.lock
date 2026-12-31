@@ -5,7 +5,7 @@
     "": {
       "name": "machirun",
       "dependencies": {
-        "@fontsource-variable/noto-sans-jp": "^6.0.1",
+        "@fontsource-variable/noto-sans-jp": "^6.0.2",
         "@fontsource/monaspace-neon": "^6.0.2",
         "aquarim": "^0.0.2",
       },
@@ -105,7 +105,7 @@
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.28.2", "", { "os": "win32", "cpu": "x64" }, "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g=="],
 
-    "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@6.0.1", "", {}, "sha512-kb9740Yiw2GVmFrVT9wXOgDYWzOdd2MvpFECIf4QoY7e7SxZi0re1Txdz5ZESQ6+qw4O15auxJgV0V2tsddpUw=="],
+    "@fontsource-variable/noto-sans-jp": ["@fontsource-variable/noto-sans-jp@6.0.2", "", {}, "sha512-gj8BYxBwHW6qFS2d/by3GiGHrnPaC0W+gFGweLNqoFb/TBHnNPkhCr3n4W+I8rK+KyVx6JGrqMKSIZMw3pNA/w=="],
 
     "@fontsource/monaspace-neon": ["@fontsource/monaspace-neon@6.0.2", "", {}, "sha512-Cf5zXZ8Nt/TO2KIJxkGmVEpvbZRjRelV2ASLWa7eWJItHGwMBKjX8XLU/1UKsWBuvpug87tTt/Cdnf7nKSV1lg=="],
 
