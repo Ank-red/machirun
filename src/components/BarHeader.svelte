@@ -1,6 +1,6 @@
 <script lang="ts">
   /** ナビゲーション・Web 版マップ誘導・テーマ切替を提供する共通ヘッダー */
-  import { Icon, IconButton } from "aquarim/svelte";
+  import { Button, Icon } from "aquarim/svelte";
   import { routerState } from "../states/routerState.svelte.ts";
   import { themeState } from "../states/themeState.svelte.ts";
 
@@ -29,12 +29,12 @@
         <span>マップ</span>
       </a>
 
-      <IconButton
+      <Button
         icon={themeState.toggleIcon}
         ariaLabel={themeState.toggleLabel}
         pressed={themeState.isDark}
         title={themeState.toggleLabel}
-        onclick={() => themeState.toggle()}
+        onClick={() => themeState.toggle()}
       />
     </div>
   </nav>

@@ -126,7 +126,7 @@
             options={CHANNEL_ITEMS}
             size="sm"
             ariaLabel="リリースチャンネル切替"
-            onchange={handleChannelChange}
+            onChange={handleChannelChange}
           />
         {/if}
       </div>
@@ -145,7 +145,7 @@
                 variant="outlined"
                 size="sm"
                 icon="refresh"
-                onclick={() => void downloadState.load(app, true)}
+                onClick={() => void downloadState.load(app, true)}
               >
                 再読み込み
               </Button>
