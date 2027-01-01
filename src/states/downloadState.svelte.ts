@@ -79,6 +79,7 @@ class DownloadState {
     try {
       const releases = await fetchAppReleases(app, {
         signal: controller.signal,
+        forceRefresh,
       });
       if (controller.signal.aborted) {
         return;

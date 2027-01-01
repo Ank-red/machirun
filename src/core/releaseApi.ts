@@ -15,6 +15,18 @@ const GITHUB_API_ORIGIN = "https://api.github.com";
 /** 1 リポジトリあたり取得する最大リリース件数 */
 const RELEASES_PER_PAGE = 20;
 
+/** リリース一覧ローカルキャッシュのキー接頭辞 */
+const RELEASE_CACHE_KEY_PREFIX = "machirun_releases_cache_v1:";
+
+/** リリース一覧キャッシュの鮮度有効期間（10 分） */
+const DEFAULT_RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
+
+/** キャッシュ永続化ストレージの最小互換インターフェース */
+export interface ReleaseCacheStorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
 /** 署名ファイルや自動更新マニフェストなど直接ダウンロード対象外とするパターン */
 const EXCLUDED_ASSET_PATTERN = /(?:\.sig|^latest\.json)$/i;
 
@@ -347,29 +359,139 @@ export function normalizeGithubReleases(
   return summaries;
 }
 
-/**
- * 指定アプリの公開リリース一覧を GitHub API から取得する。
- *
- * @param app 対象アプリ定義
- * @param options 通信関数・中断シグナルのDIオプション
- * @returns 非ドラフトリリース一覧
- */
-export async function fetchAppReleases(
+interface CachedReleasesDto {
+  readonly fetchedAtMs?: unknown;
+  readonly etag?: unknown;
+  readonly payload?: unknown;
+}
+
+function resolveDefaultStorage(): ReleaseCacheStorageLike | null {
+  try {
+    return typeof globalThis.localStorage !== "undefined"
+      ? globalThis.localStorage
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function compactPayloadForCache(payload: unknown): unknown[] {
+  if (!Array.isArray(payload)) return [];
+  const slim: unknown[] = [];
+  for (const item of payload) {
+    if (!item || typeof item !== "object") continue;
+    const dto = item as GithubReleaseDto;
+    if (dto.draft === true) continue;
+    const rawAssets = Array.isArray(dto.assets) ? dto.assets : [];
+    slim.push({
+      id: dto.id,
+      tag_name: dto.tag_name,
+      name: dto.name,
+      draft: false,
+      prerelease: dto.prerelease,
+      published_at: dto.published_at,
+      html_url: dto.html_url,
+      body: typeof dto.body === "string" ? dto.body.slice(0, 8192) : "",
+      assets: rawAssets
+        .filter((a): a is GithubAssetDto => Boolean(a && typeof a === "object"))
+        .map((a) => ({
+          name: a.name,
+          browser_download_url: a.browser_download_url,
+          size: a.size,
+        })),
+    });
+  }
+  return slim;
+}
+
+function readCachedReleases(
+  storage: ReleaseCacheStorageLike | null,
   app: PortalAppEntry,
-  options: {
-    readonly fetchImpl?: typeof fetch;
-    readonly signal?: AbortSignal;
-  } = {},
-): Promise<ReleaseSummary[]> {
-  const fetchFn = options.fetchImpl ?? fetch;
-  const response = await fetchFn(buildReleasesApiUrl(app.repoSlug), {
-    headers: {
-      Accept: "application/vnd.github+json",
-    },
-    signal: options.signal,
-  });
+): {
+  readonly fetchedAtMs: number;
+  readonly etag: string | null;
+  readonly payload: unknown[];
+  readonly releases: ReleaseSummary[];
+} | null {
+  if (!storage) return null;
+  try {
+    const raw = storage.getItem(`${RELEASE_CACHE_KEY_PREFIX}${app.id}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedReleasesDto;
+    if (
+      typeof parsed.fetchedAtMs !== "number" ||
+      !Number.isFinite(parsed.fetchedAtMs) ||
+      !Array.isArray(parsed.payload)
+    ) {
+      return null;
+    }
+    const etag =
+      typeof parsed.etag === "string" && parsed.etag.trim().length > 0
+        ? parsed.etag.trim()
+        : null;
+    return {
+      fetchedAtMs: parsed.fetchedAtMs,
+      etag,
+      payload: parsed.payload,
+      releases: normalizeGithubReleases(parsed.payload, app.repoSlug),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedReleases(params: {
+  readonly storage: ReleaseCacheStorageLike | null;
+  readonly appId: string;
+  readonly fetchedAtMs: number;
+  readonly etag: string | null;
+  readonly payload: unknown[];
+}): void {
+  const { storage, appId, fetchedAtMs, etag, payload } = params;
+  if (!storage) return;
+  try {
+    storage.setItem(
+      `${RELEASE_CACHE_KEY_PREFIX}${appId}`,
+      JSON.stringify({ fetchedAtMs, etag, payload }),
+    );
+  } catch {
+    // ストレージ容量上限やプライベートブラウズ制限時はキャッシュ保存のみスキップする
+  }
+}
+
+/** `fetchAppReleases` の通信・キャッシュ制御オプション */
+export interface FetchAppReleasesOptions {
+  readonly fetchImpl?: typeof fetch;
+  readonly signal?: AbortSignal;
+  readonly storage?: ReleaseCacheStorageLike | null;
+  readonly nowMs?: number;
+  readonly cacheTtlMs?: number;
+  readonly forceRefresh?: boolean;
+}
+
+async function resolveReleasesFromResponse(params: {
+  readonly response: Response;
+  readonly app: PortalAppEntry;
+  readonly storage: ReleaseCacheStorageLike | null;
+  readonly nowMs: number;
+  readonly cached: ReturnType<typeof readCachedReleases>;
+}): Promise<ReleaseSummary[]> {
+  const { response, app, storage, nowMs, cached } = params;
+  if (response.status === 304 && cached) {
+    writeCachedReleases({
+      storage,
+      appId: app.id,
+      fetchedAtMs: nowMs,
+      etag: response.headers.get("ETag")?.trim() || cached.etag,
+      payload: cached.payload,
+    });
+    return cached.releases;
+  }
 
   if (!response.ok) {
+    if (cached) {
+      return cached.releases;
+    }
     if (response.status === 403 || response.status === 429) {
       throw new Error(
         "一時的にアクセスが混み合っています。少し時間をおくか、GitHub Releases から直接入手してください。",
@@ -381,7 +503,62 @@ export async function fetchAppReleases(
   }
 
   const payload: unknown = await response.json();
-  return normalizeGithubReleases(payload, app.repoSlug);
+  const releases = normalizeGithubReleases(payload, app.repoSlug);
+  writeCachedReleases({
+    storage,
+    appId: app.id,
+    fetchedAtMs: nowMs,
+    etag: response.headers.get("ETag")?.trim() || null,
+    payload: compactPayloadForCache(payload),
+  });
+  return releases;
+}
+
+/**
+ * 指定アプリの公開リリース一覧を GitHub API から取得する（TTL キャッシュ・ETag 304・Stale フォールバック対応）。
+ *
+ * @param app 対象アプリ定義
+ * @param options 通信関数・中断シグナル・キャッシュストレージの DI オプション
+ * @returns 非ドラフトリリース一覧
+ */
+export async function fetchAppReleases(
+  app: PortalAppEntry,
+  options: FetchAppReleasesOptions = {},
+): Promise<ReleaseSummary[]> {
+  const fetchFn = options.fetchImpl ?? fetch;
+  const storage =
+    options.storage !== undefined ? options.storage : resolveDefaultStorage();
+  const nowMs = options.nowMs ?? Date.now();
+  const ttlMs = options.cacheTtlMs ?? DEFAULT_RELEASE_CACHE_TTL_MS;
+  const cached = readCachedReleases(storage, app);
+
+  if (!options.forceRefresh && cached && nowMs - cached.fetchedAtMs < ttlMs) {
+    return cached.releases;
+  }
+
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    ...(cached?.etag ? { "If-None-Match": cached.etag } : {}),
+  };
+
+  try {
+    const response = await fetchFn(buildReleasesApiUrl(app.repoSlug), {
+      headers,
+      signal: options.signal,
+    });
+    return await resolveReleasesFromResponse({
+      response,
+      app,
+      storage,
+      nowMs,
+      cached,
+    });
+  } catch (err) {
+    if (!options.signal?.aborted && cached) {
+      return cached.releases;
+    }
+    throw err;
+  }
 }
 
 /** インライン Markdown 記号（リンク・強調・バッククォート）を平易なテキストへ整える。 */

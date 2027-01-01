@@ -436,6 +436,7 @@ describe("releaseApi", () => {
   it("fetchAppReleases が正常系と 429 レート制限エラーを適切に処理する", async () => {
     const driver = getPortalApp("driver");
     const okResult = await fetchAppReleases(driver, {
+      storage: null,
       fetchImpl: (async () =>
         new Response(JSON.stringify([]), {
           status: 200,
@@ -445,10 +446,99 @@ describe("releaseApi", () => {
 
     await expect(
       fetchAppReleases(driver, {
+        storage: null,
         fetchImpl: (async () =>
           new Response("", { status: 429 })) as unknown as typeof fetch,
       }),
     ).rejects.toThrow("混み合っています");
+  });
+
+  it("fetchAppReleases が TTL キャッシュ・If-None-Match 304・429 時の Stale フォールバックでレート枠を保護する", async () => {
+    const navigator = getPortalApp("navigator");
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        mem.set(k, v);
+      },
+    };
+    const samplePayload = [
+      {
+        id: 101,
+        tag_name: "v1.1.1",
+        name: "v1.1.1",
+        draft: false,
+        prerelease: false,
+        published_at: "2027-01-01T16:25:00Z",
+        html_url:
+          "https://github.com/Ank-red/machirun-navigator/releases/tag/v1.1.1",
+        body: "- 移動ログの保持上限を改善",
+        assets: [],
+      },
+    ];
+
+    let callCount = 0;
+    const seenIfNoneMatch: Array<string | null> = [];
+
+    // 1 回目: 200 OK + ETag 保存
+    const first = await fetchAppReleases(navigator, {
+      storage,
+      nowMs: 1_000_000,
+      cacheTtlMs: 600_000,
+      fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        callCount += 1;
+        seenIfNoneMatch.push(new Headers(init?.headers).get("If-None-Match"));
+        return new Response(JSON.stringify(samplePayload), {
+          status: 200,
+          headers: { ETag: '"gh-etag-v111"' },
+        });
+      }) as unknown as typeof fetch,
+    });
+    expect(first).toHaveLength(1);
+    expect(first[0]?.tagName).toBe("v1.1.1");
+    expect(callCount).toBe(1);
+    expect(seenIfNoneMatch[0]).toBeNull();
+
+    // 2 回目: TTL 内は通信ゼロでキャッシュ返却
+    const second = await fetchAppReleases(navigator, {
+      storage,
+      nowMs: 1_200_000,
+      cacheTtlMs: 600_000,
+      fetchImpl: (async () => {
+        callCount += 1;
+        return new Response("", { status: 500 });
+      }) as unknown as typeof fetch,
+    });
+    expect(second[0]?.tagName).toBe("v1.1.1");
+    expect(callCount).toBe(1);
+
+    // 3 回目: TTL 経過後は If-None-Match を送信し 304 Not Modified でキャッシュ延長
+    const third = await fetchAppReleases(navigator, {
+      storage,
+      nowMs: 1_700_000,
+      cacheTtlMs: 600_000,
+      fetchImpl: (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        callCount += 1;
+        seenIfNoneMatch.push(new Headers(init?.headers).get("If-None-Match"));
+        return new Response(null, { status: 304 });
+      }) as unknown as typeof fetch,
+    });
+    expect(third[0]?.tagName).toBe("v1.1.1");
+    expect(callCount).toBe(2);
+    expect(seenIfNoneMatch[1]).toBe('"gh-etag-v111"');
+
+    // 4 回目: さらに TTL 経過後に GitHub API が 429 レート制限を返しても Stale キャッシュへ安全にフォールバック
+    const fourth = await fetchAppReleases(navigator, {
+      storage,
+      nowMs: 2_500_000,
+      cacheTtlMs: 600_000,
+      fetchImpl: (async () => {
+        callCount += 1;
+        return new Response("", { status: 429 });
+      }) as unknown as typeof fetch,
+    });
+    expect(fourth[0]?.tagName).toBe("v1.1.1");
+    expect(callCount).toBe(3);
   });
 
   it("旧メジャーの LTS パッチが後から公開されても SemVer 降順に整列する", () => {
